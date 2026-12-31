@@ -11,6 +11,69 @@ class EbookTest {
   private val reader = DefaultEbookReader()
 
   @Test
+  fun readsDeclaredEncodingAndDoesNotCloseTheInput() {
+    val xml = """<?xml version="1.0" encoding="windows-1251"?><FictionBook><body><p>Ёж.</p></body></FictionBook>"""
+    val stream = object : java.io.ByteArrayInputStream(xml.toByteArray(charset("windows-1251"))) {
+      override fun close() = error("Reader closed its caller's stream")
+    }
+    assertEquals("Ёж.", reader.read(stream).sections.single().paragraphs.single().text)
+  }
+
+  @Test
+  fun rejectsNestedEntityDeclarationsAndTruncatedBooks() {
+    val prefix = """<!DOCTYPE FictionBook [<!ENTITY x "test">]>"""
+    val xml = "<FictionBook><body><p>text</p></body></FictionBook>"
+    for (invalid in listOf(prefix + xml, xml.dropLast(5), "PKbroken", "<html><p>text</p></html>")) {
+      assertThrows(EbookFormatException::class.java) { reader.read(invalid.byteInputStream()) }
+    }
+  }
+
+  @Test
+  fun readsPlainAndZippedFictionBook() {
+    val source = """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+        <description><title-info>
+          <author><first-name>Иван</first-name><last-name>Петров</last-name></author>
+          <book-title>Тест</book-title><lang>ru</lang>
+        </title-info></description>
+        <body><section><title><p>Глава</p></title>
+          <p>Раз <emphasis>и</emphasis> два<a type="note">1</a>.</p>
+          <section><title><p>Часть</p></title>
+            <poem><stanza><v>Строка.</v></stanza></poem>
+            <cite><p>Цитата.</p></cite>
+          </section>
+        </section></body>
+        <body name="notes"><section><p>Сноска</p></section></body>
+        <binary id="image">AA==</binary>
+      </FictionBook>
+    """.trimIndent()
+    val book = reader.read(source.byteInputStream())
+    val zipped = zip("cover.jpg" to "image", "folder/book.FB2" to source)
+    assertEquals(book, reader.read(zipped.inputStream()))
+    assertEquals("Тест", book.title)
+    assertEquals("ru", book.language)
+    assertEquals(listOf("Иван Петров"), book.authors)
+    assertEquals(listOf(0, 1), book.sections.map { it.level })
+    assertEquals(listOf("Глава", "Часть"), book.sections.map { it.title })
+    val paragraphs = book.sections.flatMap { it.paragraphs }
+    assertEquals(listOf("Глава", "Раз и два.", "Часть", "Строка.", "Цитата."), paragraphs.map { it.text })
+    assertEquals(Paragraph.Kind.Verse, paragraphs[3].kind)
+    assertEquals(Paragraph.Kind.Quote, paragraphs[4].kind)
+    for (p in paragraphs) {
+      assertEquals(p.text, p.sentences.joinToString("") { p.text.substring(it) })
+    }
+  }
+
+  @Test
+  fun rejectsAmbiguousOrEmptyFictionBooks() {
+    val empty = "<FictionBook><body/></FictionBook>"
+    for (bytes in listOf(empty.toByteArray(), zip("a.fb2" to empty, "b.fb2" to empty))) {
+      assertThrows(EbookFormatException::class.java) { reader.read(bytes.inputStream()) }
+    }
+  }
+
+  @Test
   fun readsStandardDoctypeAndInlineEntities() {
     val book = reader.read(epub("<p>A&nbsp;B <i>and</i> C.&#x2026;</p>").inputStream())
     assertEquals("A\u00a0B and C.…", book.sections.first().paragraphs.single().text)
@@ -21,7 +84,6 @@ class EbookTest {
     val stream = LimitedInput("abcd".byteInputStream(), 3)
     assertThrows(EbookFormatException::class.java) { stream.readBytes() }
   }
-
 
   @Test
   fun readsSpineInOrderAndKeepsSourceOffsets() {
