@@ -6,10 +6,15 @@ import org.xmlpull.v1.XmlPullParserFactory
 
 internal class Xml(val name: String, private val attributes: Map<String, String>) {
   val content = mutableListOf<Any>()
-  val elements get() = content.filterIsInstance<Xml>()
+  val elements
+    get() = content.filterIsInstance<Xml>()
+
   operator fun get(key: String) = attributes[key]
+
   fun child(tag: String) = elements.firstOrNull { it.name == tag }
+
   fun required(tag: String) = child(tag) ?: throw EbookFormatException("Missing $tag")
+
   fun value(): String = buildString {
     for (part in content) append(if (part is Xml) part.value() else part)
   }
@@ -32,22 +37,30 @@ internal fun parseXml(input: InputStream): Xml {
       }
       XmlPullParser.START_TAG -> {
         if (stack.size > 96) throw EbookFormatException("XML is too complex")
-        val element = Xml(parser.name, (0 until parser.attributeCount).associate {
-          parser.getAttributeName(it) to parser.getAttributeValue(it)
-        })
+        val element =
+          Xml(
+            parser.name,
+            (0 until parser.attributeCount).associate {
+              parser.getAttributeName(it) to parser.getAttributeValue(it)
+            },
+          )
         stack.last().content.add(element)
         stack.add(element)
       }
       XmlPullParser.END_TAG -> stack.removeAt(stack.lastIndex)
-      XmlPullParser.TEXT, XmlPullParser.CDSECT -> {
-        if (stack.size == 1 && parser.text.isNotBlank()) throw EbookFormatException("Text outside root")
+      XmlPullParser.TEXT,
+      XmlPullParser.CDSECT -> {
+        if (stack.size == 1 && parser.text.isNotBlank())
+          throw EbookFormatException("Text outside root")
         if (stack.last().name != "binary") stack.last().content.add(parser.text)
       }
       XmlPullParser.ENTITY_REF -> {
-        val value = parser.text ?: when (parser.name) {
-          "nbsp" -> "\u00a0"
-          else -> throw EbookFormatException("Unknown XML entity")
-        }
+        val value =
+          parser.text
+            ?: when (parser.name) {
+              "nbsp" -> "\u00a0"
+              else -> throw EbookFormatException("Unknown XML entity")
+            }
         stack.last().content.add(value)
       }
     }

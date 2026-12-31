@@ -33,9 +33,10 @@ class DefaultEbookReader : EbookReader {
         if (archive.contains("META-INF/container.xml")) {
           readEpub(archive)
         } else {
-          val entry = zip.entries().asSequence().singleOrNull {
-            !it.isDirectory && it.name.endsWith(".fb2", ignoreCase = true)
-          } ?: throw EbookFormatException("Expected one FB2 file")
+          val entry =
+            zip.entries().asSequence().singleOrNull {
+              !it.isDirectory && it.name.endsWith(".fb2", ignoreCase = true)
+            } ?: throw EbookFormatException("Expected one FB2 file")
           readFb2(archive.xml(entry.name))
         }
       }
