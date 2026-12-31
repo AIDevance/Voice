@@ -35,6 +35,7 @@ fun ReaderDialog(
   toggle: () -> Unit,
   listen: (Long) -> Unit,
   close: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val prefs = remember { context.getSharedPreferences("reader", Context.MODE_PRIVATE) }
@@ -92,7 +93,7 @@ fun ReaderDialog(
           bars.isAppearanceLightNavigationBars = light
         }
       }
-      Surface(Modifier.fillMaxSize()) {
+      Surface(modifier.fillMaxSize()) {
         Column(
           Modifier.safeDrawingPadding()
             .widthIn(max = 720.dp)
