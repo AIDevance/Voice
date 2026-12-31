@@ -75,6 +75,8 @@ include(":core:data:impl")
 
 include(":core:documentfile")
 
+include(":core:ebook")
+
 include(":core:initializer")
 
 include(":core:logging:api")
