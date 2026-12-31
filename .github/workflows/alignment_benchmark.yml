@@ -1,0 +1,51 @@
+name: Alignment benchmark
+on:
+  push:
+    paths:
+      - 'research/alignment/**'
+      - .github/workflows/alignment_benchmark.yml
+  workflow_dispatch:
+    inputs:
+      chapters:
+        description: How many LibriSpeech recordings to measure
+        type: string
+        default: '12'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignment-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: research/alignment
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install the engine
+        run: |
+          pip install sherpa-onnx==2.0.4 soundfile numpy
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: research/alignment/data
+          key: alignment-data-${{ hashFiles('research/alignment/fetch.sh') }}
+      - name: Download the models, recordings and texts
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash fetch.sh
+      - name: Measure
+        run: python bench.py --chapters ${{ inputs.chapters || '12' }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: alignment-result
+          path: research/alignment/result.json
