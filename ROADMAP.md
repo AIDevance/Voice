@@ -85,5 +85,5 @@ One agent works in a module at a time. No module has two writers.
 | --- | --- |
 | Architecture, `:core:alignment`, `:core:speech`, `:core:reader`, merges | Claude |
 | `:core:ebook` (2.1, 6.1), then checks on the phone | Codex, after its start |
-| `:features:reader` | Claude. It can move to Codex after S2. |
+| `:features:reader` (5.1 to 5.3) | Codex |
 | Independent review (7.2) | An agent that did not write the code |

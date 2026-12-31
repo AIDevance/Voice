@@ -488,6 +488,21 @@ class BookPlayViewModel(
   private fun jump(id: Long): Jump? =
     historyRecorder.lastJump.value?.takeIf { it.at.toEpochMilliseconds() == id }
 
+  fun listenAt(time: Long) {
+    scope.launch {
+      val book = currentBook() ?: return@launch
+      var remaining = time
+      for (chapter in book.chapters) {
+        if (remaining in 0 until chapter.duration) {
+          player.setPosition(bookId, remaining, chapter.id)
+          player.playBook(bookId)
+          return@launch
+        }
+        remaining -= chapter.duration
+      }
+    }
+  }
+
   fun seekTo(start: PlaybackPosition, position: Duration) {
     player.setPosition(bookId, start.time + position.inWholeMilliseconds, start.chapterId)
   }

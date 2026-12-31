@@ -262,6 +262,7 @@ internal fun BookPlayContent(
           if (viewState.showPreviousNextButtons) {
             ChaptersButton(onClick = onCurrentChapterClick)
           }
+          ReaderButton()
           BookActionsButton(onClick = onBookActionsClick)
         }
         cover(

@@ -119,6 +119,8 @@ include(":features:onboarding")
 
 include(":features:playbackScreen")
 
+include(":features:reader")
+
 include(":features:review:noop")
 
 include(":features:review:play")

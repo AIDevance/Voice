@@ -190,6 +190,7 @@ dependencies {
   implementation(projects.core.kioskmode)
   implementation(projects.core.initializer)
   implementation(projects.features.playbackScreen)
+  implementation(projects.features.reader)
   implementation(projects.navigation)
   implementation(projects.core.sleeptimer.api)
   implementation(projects.core.sleeptimer.impl)

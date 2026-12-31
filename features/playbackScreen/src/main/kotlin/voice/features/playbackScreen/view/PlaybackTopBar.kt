@@ -51,6 +51,7 @@ internal fun PlaybackTopBar(
     if (showChapters) {
       ChaptersButton(onClick = onChaptersClick)
     }
+    ReaderButton()
     BookActionsButton(onClick = onBookActionsClick)
   }
 }
@@ -119,3 +120,13 @@ private fun topBarButtonColors(): IconButtonColors =
   IconButtonDefaults.filledTonalIconButtonColors(
     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9F),
   )
+
+@Composable
+internal fun ReaderButton() {
+  val open = voice.features.playbackScreen.LocalOpenReader.current ?: return
+  TopBarButton(
+    icon = UiR.drawable.ic_library_books,
+    contentDescription = stringResource(R.string.reader_open),
+    onClick = open,
+  )
+}

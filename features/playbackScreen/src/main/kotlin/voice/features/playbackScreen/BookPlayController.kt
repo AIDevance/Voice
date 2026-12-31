@@ -83,67 +83,86 @@ fun BookPlayScreen(bookId: BookId) {
       }
     }
   }
-  CoverTheme(cover = viewState.cover) {
-    BookPlayView(
-      viewState,
-      bookId = bookId,
-      onPlayClick = viewModel::playPause,
-      onFastForwardClick = viewModel::fastForward,
-      onRewindClick = viewModel::rewind,
-      onSeek = viewModel::seekTo,
-      onBookmarkClick = viewModel::onBookmarkClick,
-      onBookmarkLongClick = viewModel::onBookmarkLongClick,
-      onSkipSilenceClick = { viewModel.skipSilence(!viewState.skipSilence) },
-      onSleepTimerClick = viewModel::toggleSleepTimer,
-      onVolumeBoostClick = viewModel::onVolumeGainIconClick,
-      onSpeedChangeClick = viewModel::onPlaybackSpeedIconClick,
-      onCloseClick = viewModel::onCloseClick,
-      onBookActionsClick = viewModel::onBookActionsClick,
-      onAuthorClick = viewModel::onAuthorClick,
-      onSkipToNext = viewModel::next,
-      onSkipToPrevious = viewModel::previous,
-      onCurrentChapterClick = viewModel::onCurrentChapterClick,
-      onJumpBack = viewModel::onJumpBackClick,
-      onJumpBackExpire = viewModel::onJumpBackExpire,
-      onUpNextClick = viewModel::onUpNextClick,
-      onMoreFromFeedClick = viewModel::onMoreFromFeedClick,
-      onTimesChange = viewModel::onTimesChange,
-      snackbarHostState = snackbarHostState,
-    )
-    when (dialogState) {
-      null -> {}
-      is BookPlayDialogViewState.SpeedDialog -> {
-        SpeedSheet(
-          dialogState = dialogState,
-          onSpeedChange = viewModel::onPlaybackSpeedChanged,
-          onDismiss = viewModel::dismissDialog,
-        )
-      }
-      is BookPlayDialogViewState.VolumeGainDialog -> {
-        VolumeGainSheet(
-          dialogState = dialogState,
-          onGainChange = viewModel::onVolumeGainChanged,
-          onDismiss = viewModel::dismissDialog,
-        )
-      }
-      is BookPlayDialogViewState.SelectChapterDialog -> {
-        ChapterSheet(
-          dialogState = dialogState,
-          currentChapterNumber = viewState.chapterNumber,
-          playing = viewState.playing,
-          onChapterClick = viewModel::onChapterClick,
-          onDismiss = viewModel::dismissDialog,
-        )
-      }
-      is BookPlayDialogViewState.SleepTimer -> {
-        SleepTimerDialog(
-          viewState = dialogState.viewState,
-          onDismiss = viewModel::dismissDialog,
-          onIncrementSleepTime = viewModel::incrementSleepTime,
-          onDecrementSleepTime = viewModel::decrementSleepTime,
-          onAcceptSleepTime = viewModel::onAcceptSleepTime,
-          onAcceptSleepAtEndOfChapter = viewModel::onAcceptSleepAtEndOfChapter,
-        )
+  val open =
+    androidx.compose.runtime.saveable.rememberSaveable(bookId.value) {
+      androidx.compose.runtime.mutableStateOf(false)
+    }
+  if (open.value) {
+    LocalReaderHost.current(
+      bookId.value,
+      viewState.bookPlayedTime.inWholeMilliseconds,
+      viewState.playing,
+      viewModel::playPause,
+      viewModel::listenAt,
+    ) {
+      open.value = false
+    }
+  }
+  androidx.compose.runtime.CompositionLocalProvider(
+    LocalOpenReader provides { open.value = true },
+  ) {
+    CoverTheme(cover = viewState.cover) {
+      BookPlayView(
+        viewState,
+        bookId = bookId,
+        onPlayClick = viewModel::playPause,
+        onFastForwardClick = viewModel::fastForward,
+        onRewindClick = viewModel::rewind,
+        onSeek = viewModel::seekTo,
+        onBookmarkClick = viewModel::onBookmarkClick,
+        onBookmarkLongClick = viewModel::onBookmarkLongClick,
+        onSkipSilenceClick = { viewModel.skipSilence(!viewState.skipSilence) },
+        onSleepTimerClick = viewModel::toggleSleepTimer,
+        onVolumeBoostClick = viewModel::onVolumeGainIconClick,
+        onSpeedChangeClick = viewModel::onPlaybackSpeedIconClick,
+        onCloseClick = viewModel::onCloseClick,
+        onBookActionsClick = viewModel::onBookActionsClick,
+        onAuthorClick = viewModel::onAuthorClick,
+        onSkipToNext = viewModel::next,
+        onSkipToPrevious = viewModel::previous,
+        onCurrentChapterClick = viewModel::onCurrentChapterClick,
+        onJumpBack = viewModel::onJumpBackClick,
+        onJumpBackExpire = viewModel::onJumpBackExpire,
+        onUpNextClick = viewModel::onUpNextClick,
+        onMoreFromFeedClick = viewModel::onMoreFromFeedClick,
+        onTimesChange = viewModel::onTimesChange,
+        snackbarHostState = snackbarHostState,
+      )
+      when (dialogState) {
+        null -> {}
+        is BookPlayDialogViewState.SpeedDialog -> {
+          SpeedSheet(
+            dialogState = dialogState,
+            onSpeedChange = viewModel::onPlaybackSpeedChanged,
+            onDismiss = viewModel::dismissDialog,
+          )
+        }
+        is BookPlayDialogViewState.VolumeGainDialog -> {
+          VolumeGainSheet(
+            dialogState = dialogState,
+            onGainChange = viewModel::onVolumeGainChanged,
+            onDismiss = viewModel::dismissDialog,
+          )
+        }
+        is BookPlayDialogViewState.SelectChapterDialog -> {
+          ChapterSheet(
+            dialogState = dialogState,
+            currentChapterNumber = viewState.chapterNumber,
+            playing = viewState.playing,
+            onChapterClick = viewModel::onChapterClick,
+            onDismiss = viewModel::dismissDialog,
+          )
+        }
+        is BookPlayDialogViewState.SleepTimer -> {
+          SleepTimerDialog(
+            viewState = dialogState.viewState,
+            onDismiss = viewModel::dismissDialog,
+            onIncrementSleepTime = viewModel::incrementSleepTime,
+            onDecrementSleepTime = viewModel::decrementSleepTime,
+            onAcceptSleepTime = viewModel::onAcceptSleepTime,
+            onAcceptSleepAtEndOfChapter = viewModel::onAcceptSleepAtEndOfChapter,
+          )
+        }
       }
     }
   }

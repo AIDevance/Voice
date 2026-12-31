@@ -148,6 +148,10 @@ class MainActivity : AppCompatActivity() {
             LocalCoverSeedColors provides coverSeedColors.takeIf { coverColors },
             LocalSplashScreenHolds provides splashScreenHolds,
             LocalPlayerDrag provides playerDrag,
+            voice.features.playbackScreen.LocalReaderHost provides
+              { id, time, playing, toggle, listen, close ->
+                voice.features.reader.ReaderDialog(id, time, playing, toggle, listen, close)
+              },
           ) {
             NavDisplay(
               backStack = backStack,
