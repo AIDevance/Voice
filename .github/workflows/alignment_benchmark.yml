@@ -44,6 +44,16 @@ jobs:
         run: bash fetch.sh
       - name: Measure
         run: python bench.py --chapters ${{ inputs.chapters || '12' }}
+      - name: Compare two versions of the engine on the shared English package
+        run: |
+          curl -fsSL -o en.zip https://github.com/AIDevance/voice-models/releases/download/v1/en-1.zip
+          unzip -q en.zip -d en
+          sha256sum en/*.ort data/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27/*.ort
+          python -m venv old && old/bin/pip install -q sherpa-onnx==1.13.8 soundfile numpy
+          python texts.py en 600 > new.txt
+          old/bin/python texts.py en 600 > old.txt
+          wc -l new.txt old.txt
+          diff old.txt new.txt && echo "The texts are equal" || echo "The texts differ"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

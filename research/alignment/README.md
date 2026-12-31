@@ -30,12 +30,28 @@ Each way is measured with and without the forced aligner.
 - **Times.** The longest recordings of LibriSpeech dev-clean, joined from utterances. The start of each utterance is
   known, because the benchmark joins them itself. The book holds the text of every dev-clean recording in random order.
   About 3% of the utterances are read but absent from the book, and about 3% are in the book but not read.
+- **Harder cases** on the same recordings:
+  - *other edition*: one word in twelve is changed, left out or added in the book;
+  - *repeated sentences*: one sentence in ten stands in the book twice more;
+  - *music and hiss*: 30 seconds of chords, then the reading with noise 10 dB under the voice.
 - **Collection.** Seven Oz books in one text, in the order of the story. One LibriVox chapter from each, in another
-  order. The program is not told which work it hears.
+  order. The program is not told which work it hears. The sentences of the chapter are known from its headings.
 
 ## The measures
 
 - *Screen right* is the main one: the share of the time of the known sentences when the screen shows the right one.
   Nothing is left out: sentences without a time count as *blank*, not as skipped.
 - *Start within 0.3 s, 0.5 s, 1 s* counts all sentences, those without a time as failures.
+- *Two ways compared* is the difference between two independent models on real sentences. It is not an accuracy: both
+  can be wrong in the same place.
 - The speed is that of one thread of a GitHub machine. It says how the ways compare. It is not the speed of a phone.
+
+## What changed after the first run
+
+The first run is [53001436109](https://github.com/shafed/Voice/actions/runs/53001436109). Its numbers looked wrong in two places, so the second run measures them again:
+
+- The start of an utterance was the first sound louder than the loudest place minus 35 dB. In a noisy recording this is
+  the silence before the first word. The second rule also measures the background. The result gives both.
+- The share of the sentences of a chapter counted from the first to the last sentence that was found. Now it counts from
+  the heading of the chapter to the next heading.
+- A sentence now leaves the screen when the reader says words that are not in the book.
