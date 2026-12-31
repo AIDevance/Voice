@@ -15,7 +15,12 @@ data class EbookText(
 data class Section(val title: String?, val level: Int, val paragraphs: List<Paragraph>)
 
 data class Paragraph(val text: String, val kind: Kind, val sentences: List<IntRange>) {
-  enum class Kind { Text, Heading, Verse, Quote }
+  enum class Kind {
+    Text,
+    Heading,
+    Verse,
+    Quote,
+  }
 }
 
 interface EbookReader {
@@ -26,13 +31,15 @@ class EbookFormatException(message: String, cause: Throwable? = null) : IOExcept
 
 data class Word(val normalized: String, val range: IntRange)
 
-private val word = Regex("""[\p{L}\p{N}][\p{L}\p{M}\p{N}]*+(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*+)*+""")
+private val word =
+  Regex("""[\p{L}\p{N}][\p{L}\p{M}\p{N}]*+(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*+)*+""")
 
 fun Paragraph.words(): Sequence<Word> =
   word.findAll(text).map { Word(it.value.lowercase().replace('’', '\''), it.range) }
 
 internal class Chapters(language: String?) {
-  private val iterator = BreakIterator.getSentenceInstance(language?.let(Locale::forLanguageTag) ?: Locale.ROOT)
+  private val iterator =
+    BreakIterator.getSentenceInstance(language?.let(Locale::forLanguageTag) ?: Locale.ROOT)
   private val sections = mutableListOf<Section>()
   private var paragraphs = mutableListOf<Paragraph>()
   private var level = 0
