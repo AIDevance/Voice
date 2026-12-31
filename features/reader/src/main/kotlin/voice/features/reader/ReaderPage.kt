@@ -120,8 +120,11 @@ internal fun ColumnScope.ReaderPage(
     )
   }
   if (!selection.collapsed) {
+    var actions by remember { mutableStateOf(false) }
+    if (actions) SelectionActions(book, index, text, selection, prefs) { actions = false }
     val match = cues.firstOrNull { it.section == index && selection.min in it.start until it.end }
     Row {
+      TextButton(onClick = { actions = true }) { Text(stringResource(R.string.reader_actions)) }
       TextButton(
         onClick = {
           cues.removeAll { it.time == time || (it.section == index && it.start == selection.min) }

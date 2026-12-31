@@ -17,4 +17,18 @@
   <string name="reader_listen">Listen</string>
   <string name="reader_sections">Sections</string>
   <string name="reader_position">%1$d / %2$d</string>
+  <string name="reader_actions">Actions</string>
+  <string name="reader_copy">Copy</string>
+  <string name="reader_context">Copy with context</string>
+  <string name="reader_share">Share</string>
+  <string name="reader_translate">Translate</string>
+  <string name="reader_ask">Ask an AI</string>
+  <string name="reader_template">Request template</string>
+  <string name="reader_preview">Preview</string>
+  <string name="reader_default">Explain this passage from {book_title} in simple English.\n\nBefore: {context_before}\n\nPassage: {selected_text}\n\nAfter: {context_after}</string>
+  <string name="reader_invalid">Use {selected_text} exactly once.</string>
+  <string name="reader_count">Characters on each side: %1$d</string>
+  <string name="reader_after">Include following text</string>
+  <string name="reader_missing">No app can handle this action.</string>
+  <string name="reader_long">Select a shorter passage to share.</string>
 </resources>
