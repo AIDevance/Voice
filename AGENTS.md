@@ -52,3 +52,18 @@ Voice only accepts pull requests the maintainer (PaulWoitaschek) asked for, see 
 
 - For a bug, write a bug report with clear steps to reproduce: https://github.com/PaulWoitaschek/Voice/issues/new?template=bug.yml
 - For anything else, write a feature request that describes the problem: https://github.com/PaulWoitaschek/Voice/discussions/new?category=ideas
+
+## Voice Reader
+
+This repository is a fork. It builds Voice Reader: Voice with the text of the book next to the sound.
+In this section, "upstream" is PaulWoitaschek/Voice.
+
+- Read [SPEC.md](SPEC.md) for the requirements, [ROADMAP.md](ROADMAP.md) for the tasks and [PROGRESS.md](PROGRESS.md) for the state. Write each fact in one of them only.
+- Never open an issue or a pull request upstream. `gh pr create` selects upstream by default, so always add `-R shafed/Voice`.
+- The upstream sections "Work for the maintainer" and "Pull requests from contributors" do not apply here.
+- Use one branch for each task. Run CI on it: `gh workflow run ci.yml -R shafed/Voice --ref <branch> -f run_smoke=false`. Merge into `main` only when CI is green.
+- One agent owns a module at a time. The owner is in ROADMAP.md. Change a contract in SPEC.md before you change it in code.
+- Put new code in new modules. Change upstream files only where Voice Reader connects to them, and keep each change small. This keeps updates from upstream easy.
+- Never add books, recordings, signing keys, passwords or personal data to the repository. Tests make their own text and sound.
+- Write a number as a measurement only if a command produced it. Give the command, the device and the data. Mark all other numbers as estimates.
+- After each merge, update PROGRESS.md: what works, what is not verified, what is next.
