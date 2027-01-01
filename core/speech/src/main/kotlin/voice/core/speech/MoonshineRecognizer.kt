@@ -8,6 +8,18 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import voice.core.alignment.HeardWord
+import voice.core.logging.api.Logger
+
+// compat: the app has the engine for 64-bit ARM only. Other phones can install the app too.
+val speechEngineWorks: Boolean by lazy {
+  try {
+    System.loadLibrary("sherpa-onnx-jni")
+    true
+  } catch (e: UnsatisfiedLinkError) {
+    Logger.w(e, "No speech engine for this processor")
+    false
+  }
+}
 
 suspend fun openSpeechRecognizer(model: File): SpeechRecognizer =
   withContext(Dispatchers.Default) { MoonshineRecognizer(model) }

@@ -11,6 +11,7 @@ import voice.core.data.toUri
 import voice.core.speech.SoundReader
 import voice.core.speech.SpeechModelDownloader
 import voice.core.speech.openSpeechRecognizer
+import voice.core.speech.speechEngineWorks
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -23,6 +24,8 @@ object ReaderModule {
       // perf: a backup over 25 MB does not run at all, and the app can hear the words again.
       files = HeardFiles(File(context.noBackupFilesDir, "heard")),
       pieces = { chapter, fromMs -> sound.pieces(chapter.id.toUri(), fromMs) },
-      openRecognizer = { model.model()?.let { openSpeechRecognizer(it) } },
+      openRecognizer = {
+        model.model()?.takeIf { speechEngineWorks }?.let { openSpeechRecognizer(it) }
+      },
     )
 }

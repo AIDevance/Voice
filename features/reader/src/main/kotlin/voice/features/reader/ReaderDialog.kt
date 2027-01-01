@@ -23,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import voice.core.common.rootGraphAs
+import voice.core.speech.speechEngineWorks
 import voice.core.ui.R as Ui
 import voice.core.ui.ThemeMode
 import voice.core.ui.VoiceTheme
@@ -140,9 +141,10 @@ fun ReaderDialog(
           } else
             key(uri, generation) {
               val graph = remember { rootGraphAs<ReaderGraph>() }
-              val download = rememberModelDownload(graph.speechModel)
+              val download =
+                if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
               val marks = remember { prefs.marks("$id|$uri") }
-              val heard by graph.rememberSentences(id, loaded, time, download.ready, marks)
+              val heard by graph.rememberSentences(id, loaded, time, download?.ready == true, marks)
               ReaderPage(
                 loaded,
                 prefs,
@@ -154,7 +156,7 @@ fun ReaderDialog(
                 heard,
                 download,
                 marks,
-                graph.rememberPreparation(id, prefs),
+                if (speechEngineWorks) graph.rememberPreparation(id, prefs) else null,
               )
             }
         }

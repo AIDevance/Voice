@@ -2,6 +2,7 @@ package voice.features.reader
 
 import android.content.Context
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -76,7 +77,8 @@ class PrepareWorker(private val context: Context, parameters: WorkerParameters) 
         .setOngoing(true)
         .setSilent(true)
         .build()
-    return ForegroundInfo(NOTIFICATION, notification, FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    val type = if (Build.VERSION.SDK_INT >= 29) FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
+    return ForegroundInfo(NOTIFICATION, notification, type)
   }
 
   companion object {
