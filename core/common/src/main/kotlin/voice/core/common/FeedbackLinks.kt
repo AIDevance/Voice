@@ -12,8 +12,7 @@ object FeedbackLinks {
   const val FAQ = "$SOURCE#readme"
 
   fun bugReport(versionName: String): String {
-    return IDEAS
-      .toUri()
+    return IDEAS.toUri()
       .buildUpon()
       .appendQueryParameter("template", "bug.yml")
       .appendQueryParameter("version", versionName)
