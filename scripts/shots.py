@@ -37,7 +37,7 @@ def heard():
     out = adb("shell", f"cat /data/data/{PKG}/no_backup/heard/* 2>/dev/null").decode(errors="replace")
     return sum(int(b) - int(a) for a, b in re.findall(r"(?m)^(\d+) (\d+)", out)) // 1000
 def openbook():
-    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
+    adb("shell", "am", "force-stop", PKG); adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
     if find("^Close reader$"): return
     if not find("^Read along$"): tap("Wonderful Wizard"); time.sleep(3)
 
