@@ -22,6 +22,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import voice.core.common.rootGraphAs
 import voice.core.ui.R as Ui
 import voice.core.ui.ThemeMode
 import voice.core.ui.VoiceTheme
@@ -138,7 +139,20 @@ fun ReaderDialog(
             Spacer(Modifier.weight(1f))
           } else
             key(uri, generation) {
-              ReaderPage(loaded, prefs, id, uri.orEmpty(), time, playing, toggle, listen)
+              val graph = remember { rootGraphAs<ReaderGraph>() }
+              val download = rememberModelDownload(graph.speechModel)
+              val heard by graph.rememberSentences(id, loaded, time, download.ready)
+              ReaderPage(
+                loaded,
+                prefs,
+                "$id|$uri",
+                time,
+                playing,
+                toggle,
+                listen,
+                heard,
+                download,
+              )
             }
         }
       }

@@ -1,0 +1,43 @@
+package voice.features.reader
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesTo
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import voice.core.data.BookId
+import voice.core.data.repo.BookRepository
+import voice.core.reader.ReadAlong
+import voice.core.reader.ShownSentence
+import voice.core.speech.SpeechModelDownloader
+import voice.ebook.EbookText
+
+@ContributesTo(AppScope::class)
+interface ReaderGraph {
+  val books: BookRepository
+  val readAlong: ReadAlong
+  val speechModel: SpeechModelDownloader
+}
+
+@Composable
+internal fun ReaderGraph.rememberSentences(
+  audiobook: String,
+  ebook: EbookText,
+  time: Long,
+  modelReady: Boolean,
+): State<List<ShownSentence>> {
+  val clock = remember { MutableStateFlow(time) }
+  SideEffect { clock.value = time }
+  return remember(modelReady) {
+      flow {
+        val chapters = books.get(BookId(audiobook))?.chapters.orEmpty()
+        emitAll(readAlong.sentences(chapters, ebook, clock))
+      }
+    }
+    .collectAsStateWithLifecycle(emptyList())
+}

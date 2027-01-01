@@ -20,21 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesTo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import voice.core.data.repo.BookRepository
-import voice.core.reader.ReadAlong
 import voice.core.speech.ModelDownload
 import voice.core.speech.SpeechModelDownloader
-
-@ContributesTo(AppScope::class)
-interface ReaderGraph {
-  val books: BookRepository
-  val readAlong: ReadAlong
-  val speechModel: SpeechModelDownloader
-}
 
 internal class ModelDownloadState(
   private val model: SpeechModelDownloader,

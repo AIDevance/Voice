@@ -18,12 +18,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
-import voice.core.common.rootGraphAs
-import voice.core.data.BookId
 import voice.core.reader.ShownSentence
 import voice.core.reader.text
 import voice.core.ui.R as Ui
@@ -38,26 +32,14 @@ private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last 
 internal fun ColumnScope.ReaderPage(
   book: EbookText,
   prefs: SharedPreferences,
-  audiobook: String,
-  file: String,
+  key: String,
   time: Long,
   playing: Boolean,
   toggle: () -> Unit,
   listen: (Long) -> Unit,
+  heard: List<ShownSentence> = emptyList(),
+  download: ModelDownloadState? = null,
 ) {
-  val key = "$audiobook|$file"
-  val graph = remember { rootGraphAs<ReaderGraph>() }
-  val download = rememberModelDownload(graph.speechModel)
-  val clock = remember { MutableStateFlow(time) }
-  SideEffect { clock.value = time }
-  val heard by
-    remember(download.ready) {
-        flow {
-          val chapters = graph.books.get(BookId(audiobook))?.chapters.orEmpty()
-          emitAll(graph.readAlong.sentences(chapters, book, clock))
-        }
-      }
-      .collectAsStateWithLifecycle(emptyList())
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {
     mutableIntStateOf(prefs.getInt("page:$key", 0).coerceIn(book.sections.indices))
@@ -181,7 +163,7 @@ internal fun ColumnScope.ReaderPage(
     }
   } else if (active != null && !follow) {
     TextButton(onClick = { follow = true }) { Text(stringResource(R.string.reader_follow)) }
-  } else if (!download.ready) {
+  } else if (download?.ready == false) {
     ModelDownloadRow(download)
   } else if (heard.isEmpty() && cues.isEmpty()) {
     Text(

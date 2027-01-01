@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.runner.RunWith
+import voice.core.reader.ShownSentence
 import voice.core.ui.VoiceTheme
 import voice.ebook.DefaultEbookReader
 
@@ -22,15 +23,17 @@ import voice.ebook.DefaultEbookReader
 class SelectionTest {
   @get:Rule val compose = createComposeRule()
 
+  private val book =
+    DefaultEbookReader()
+      .read(
+        "<FictionBook><body><section><p>First line.</p><p>Next line.</p></section><section><p>Last.</p></section></body></FictionBook>"
+          .byteInputStream(),
+      )
+  private val prefs =
+    ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("test", 0)
+
   @Test
   fun selectionSurvivesPlaybackInAnotherSection() {
-    val book =
-      DefaultEbookReader()
-        .read(
-          "<FictionBook><body><section><p>First line.</p><p>Next line.</p></section><section><p>Last.</p></section></body></FictionBook>"
-            .byteInputStream(),
-        )
-    val prefs = ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("test", 0)
     prefs.edit().clear().putStringSet("marks:book", setOf("100:1:0:5")).commit()
     val time = mutableLongStateOf(0)
     compose.setContent {
@@ -46,5 +49,20 @@ class SelectionTest {
       TextRange(2, 18),
       node.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange],
     )
+  }
+
+  @Test
+  fun theHeardSentenceOpensItsSection() {
+    prefs.edit().clear().commit()
+    val heard = listOf(ShownSentence(section = 1, range = 0..4, startMs = 1000, endMs = 2000))
+    val time = mutableLongStateOf(0)
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", time.longValue, true, {}, {}, heard) }
+      }
+    }
+    val _ = compose.onNodeWithText("First line.", substring = true).assertExists()
+    compose.runOnIdle { time.longValue = 1500 }
+    val _ = compose.onNodeWithText("Last.").assertExists()
   }
 }
