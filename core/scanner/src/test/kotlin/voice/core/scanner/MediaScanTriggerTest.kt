@@ -1,5 +1,6 @@
 package voice.core.scanner
 
+import android.net.Uri
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -10,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -17,6 +19,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import voice.core.common.DispatcherProvider
 import voice.core.data.BookId
+import voice.core.data.folders.AudiobookFolders
+import voice.core.data.folders.DocumentFileWithUri
+import voice.core.data.folders.FolderType
+import voice.core.documentfile.CachedDocumentFile
+import voice.core.documentfile.CachedDocumentFileFactory
 import voice.core.playback.playstate.PlayStateManager
 
 class MediaScanTriggerTest {
@@ -27,18 +34,47 @@ class MediaScanTriggerTest {
     MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
   private val coverScanner = mockk<CoverScanner>()
   private val folderGuessTracker = mockk<FolderGuessTracker>(relaxUnitFun = true)
+  private val folders = mockk<AudiobookFolders> { every { all() } returns flowOf(emptyMap()) }
+  private val factory = mockk<CachedDocumentFileFactory>()
   private val trigger =
     MediaScanTrigger(
-      audiobookFolders = mockk { every { all() } returns flowOf(emptyMap()) },
+      audiobookFolders = folders,
       scanner = scanner,
       playState = PlayStateManager(state),
       folderGuessTracker = folderGuessTracker,
       coverScanner = coverScanner,
       bookRepo = mockk { coEvery { all() } returns emptyList() },
-      documentFileFactory = mockk(),
+      documentFileFactory = factory,
       dispatcherProvider =
         DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
     )
+
+  @Test
+  fun `a folder saved after the empty library scan appears without another request`() =
+    scope.runTest {
+      val folderUri = mockk<Uri>()
+      val file = mockk<CachedDocumentFile> { every { uri } returns folderUri }
+      val entry = DocumentFileWithUri(file, folderUri)
+      val emptyScan = CompletableDeferred<Unit>()
+      every { factory.create(folderUri) } returns file
+      every { folders.all() } returns
+        flow {
+          emit(emptyMap())
+          emptyScan.await()
+          emit(mapOf(FolderType.Auto to listOf(entry)))
+          val sameFolder = mockk<CachedDocumentFile> { every { uri } returns folderUri }
+          emit(mapOf(FolderType.Auto to listOf(entry.copy(documentFile = sameFolder))))
+        }
+      coEvery { scanner.scan(any()) } returns emptySet()
+      coEvery { coverScanner.scan(any()) } coAnswers { emptyScan.complete(Unit) }
+
+      trigger.scan()
+      advanceUntilIdle()
+
+      coVerify(exactly = 1) {
+        val _ = scanner.scan(mapOf(FolderType.Auto to listOf(file)))
+      }
+    }
 
   @Test
   fun `a deferred scan runs again when the listener pauses`() = scope.runTest {
