@@ -19,6 +19,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | 1.1 Own application ID, name and icon color | 0.3 | The APK installs next to Voice |
 | 1.2 An APK from GitHub Actions for each merge | 1.1 | The APK is an artifact of the run |
 | 1.3 A permanent signing key as a repository secret | The repository owner | A second APK installs over the first one and keeps the data |
+| 1.4 Check library updates after import | 1.1 | Remove the last entry and import a folder. The book appears without reopening the library. |
 
 ## S2. One book from start to end
 
@@ -52,6 +53,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | 5.1 Full screen, scroll, font size, themes | 2.4 | T3 and T4 pass |
 | 5.2 Selection that survives playback | 5.1 | T5 passes in a UI test |
 | 5.3 Copy, translate, share, ask an AI, listen | 5.2 | The request tests pass, also at the start and end of a book |
+| 5.4 Show section titles in the reader menu | 5.1 | Listeners can find a chapter by title. Sections without titles keep their numbers. |
 
 ## S6. More books
 

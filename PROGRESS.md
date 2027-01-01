@@ -1,6 +1,19 @@
 # Voice Reader: state
 
-Updated 31 December 2026. Stage S0 of [ROADMAP.md](ROADMAP.md).
+Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
+
+## Phone check on 1 January 2027
+
+We tested the local debug APK on a Samsung Galaxy S24 FE with the workspace on `task/reader-actions`.
+We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audiobook and the complete EPUB collection.
+
+- Voice Reader grouped the MP3 files into one book. The reader opened the EPUB and restored the section after reopening.
+- A manual selection stayed visible during playback. The actions menu and the AI preview opened. We sent no request.
+- The reader did not highlight the spoken sentence automatically (task 2.4). This build uses manual marks.
+  We did not test playback with a saved mark.
+- The section menu showed only numbers. We had to open sections to find the matching chapter (task 5.4).
+- After we removed the test entry and added the audiobook folder, the library showed no books.
+  The book appeared after we left and reopened the library. The cause is unknown (task 1.4).
 
 ## Works
 
@@ -18,7 +31,6 @@ Updated 31 December 2026. Stage S0 of [ROADMAP.md](ROADMAP.md).
 ## Needed from the repository owner
 
 - A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
-- Later: a test on the phone with an own EPUB and an own audiobook. These files stay on the phone.
 
 ## Decisions
 
