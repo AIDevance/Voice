@@ -85,7 +85,26 @@ It reaches the target on clean recordings. B stays ready if real books lose thei
 - A spread the words of a piece over its silence too, so sentences started half a second early. Now only the loud places count.
 - After a jump in the text the rest of the block was lost. Now it is searched again.
 
-These two changes are not measured yet.
+The third run, [53131356955](https://github.com/shafed/Voice/actions/runs/53131356955), measures both on the same recordings:
+
+| | A, second run | A, third run | B, third run |
+| --- | --- | --- | --- |
+| Screen right | 99.4% | 99.5% | 99.8% |
+| Median error of the start | 0.56 s | 0.015 s | 0.055 s |
+| 95% of the errors are below | 0.88 s | 0.67 s | 0.14 s |
+| Start within 0.3 s | 13% | 82% | 97% |
+| Start within 1 s | 97% | 98% | 99.8% |
+| Screen right, other edition | 99.3% | 99.5% | 99.6% |
+| Screen right, music and hiss | 93.1% | 92.8% | 97.7% |
+
+A still shows one sentence in ten more than half a second early or late. Music and hiss stay below the target of 95%.
+
+## The Kotlin code
+
+The same run gives the heard words of the 14 Oz recordings to `:core:alignment` and compares the times of the sentences.
+The first comparison failed at the start of a chapter. The reader says "chapter five" in the introduction and again before the chapter,
+so two places had the same score, and the rounding of fractions chose the wrong one.
+Since then the scores are whole numbers in both versions.
 
 ## What changed after the first run
 
