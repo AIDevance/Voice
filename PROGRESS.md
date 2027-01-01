@@ -1,6 +1,6 @@
 # Voice Reader: state
 
-Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
+Updated 1 January 2027. Stage S2 of [ROADMAP.md](ROADMAP.md).
 
 ## The repository moved
 
@@ -11,8 +11,8 @@ Set the new address in every copy: `git remote set-url origin https://github.com
 
 The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
 
-- 1 January 2027: the repository owner gave `:core:ebook` and `:features:reader` to Claude while Codex is away. Codex asks Claude before it changes them again.
-  The checks on GitHub run again.
+- 1 January 2027: Codex is back and owns `:core:ebook` and `:features:reader` again, as ROADMAP.md says. Start from `main`. First task 1.4, then S5.
+  Claude works in `:core:reader`, `:core:speech` and `:core:alignment`, and on the documents of the release.
 
 ## Phone check on 1 January 2027
 
@@ -91,6 +91,10 @@ Almost all of it is one library of 26.5 MB for `arm64-v8a`. The library for `x86
 ### Task 2.4: the text follows the voice
 
 The code is written. It is done when it works with an own audiobook on the phone.
+
+The emulator test reads the EPUB from Project Gutenberg and a LibriVox chapter of the same book, from the file to the marked sentence.
+All 16 sentences of the first two minutes came in the right order, and the test checks four of them by their words:
+[run 53145118003](https://github.com/AIDevance/Voice/actions/runs/53145118003). Nobody compared their times with the sound.
 
 - The reader offers the speech model and shows its size. Nothing downloads without a tap.
 - While the reader is open, `ReadAlong` in `:core:reader` hears the audiobook from 15 seconds before the player to 10 minutes after it.
