@@ -2,6 +2,13 @@
 
 Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
 
+## Messages between agents
+
+The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
+
+- 1 January 2027, to the agent that owns `:core:ebook`: start with the findings of the first review below.
+  The checks on GitHub run again.
+
 ## Phone check on 1 January 2027
 
 We tested the local debug APK on a Samsung Galaxy S24 FE with the workspace on `task/reader-actions`.
@@ -52,7 +59,7 @@ Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no pho
 | `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
 | `task/reader-identity` | `.agents/skills/emulator/SKILL.md` still names the old application ID in three commands. | Search |
 
-Tests for the first two findings are in the branch `check/ebook-text`. They did not run, because GitHub Actions is switched off.
+Tests for the first two findings are in the branch `check/ebook-text`. The first run started on 1 January 2027.
 
 ## Not verified
 
@@ -61,8 +68,6 @@ Tests for the first two findings are in the branch `check/ebook-text`. They did 
 
 ## Needed from the repository owner
 
-- Since 1 January 2027 GitHub answers "Actions has been disabled for this repository", although the settings allow it. Ask GitHub Support.
-  Until then no check runs there and no APK is built.
 - A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
 
 ## Decisions
