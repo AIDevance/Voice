@@ -11,9 +11,9 @@ trail:
     recording:
       android:
         - android_forceStop:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         - openApp:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         - tapOnElementBySelector:
             nodeSelector:
               containsChild:
@@ -61,7 +61,7 @@ trail:
     recording:
       android:
         - openApp:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         - assertVisibleBySelector:
             nodeSelector:
               androidAccessibility:

@@ -6,4 +6,4 @@ target:
   platforms:
     android:
       app_ids:
-        - io.github.shafed.voicereader
+        - com.aidevance.voicereader

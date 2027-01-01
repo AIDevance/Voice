@@ -6,6 +6,6 @@
     <intent
       android:action="playCurrent"
       android:targetClass="voice.app.MainActivity"
-      android:targetPackage="io.github.shafed.voicereader" />
+      android:targetPackage="com.aidevance.voicereader" />
   </shortcut>
 </shortcuts>

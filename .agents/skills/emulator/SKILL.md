@@ -161,7 +161,7 @@ agent-device settings appearance dark                                 # light fo
 agent-device settings animations off                                  # on turns them on
 agent-device orientation landscape-left                               # portrait for portrait
 adb shell settings put system font_scale 1.5                          # also 2.0, 1.0 resets
-adb shell cmd locale set-app-locales io.github.shafed.voicereader --locales iw   # RTL with real translations
+adb shell cmd locale set-app-locales com.aidevance.voicereader --locales iw   # RTL with real translations
 ```
 
 Reopen the screen with `emulator.ts open` after a locale change. Palettes, Dynamic color, and the theme are in the
@@ -169,8 +169,8 @@ app's settings.
 
 ## Logs and data
 
-- Crashes: `adb logcat -b crash -d`. The app's log: `adb logcat -d --pid=$(adb shell pidof io.github.shafed.voicereader)`.
-- The app's files: `adb shell run-as io.github.shafed.voicereader ls files databases`.
+- Crashes: `adb logcat -b crash -d`. The app's log: `adb logcat -d --pid=$(adb shell pidof com.aidevance.voicereader)`.
+- The app's files: `adb shell run-as com.aidevance.voicereader ls files databases`.
 - Playback state: `adb shell dumpsys media_session`.
 - `/sdcard/testfiles` also has `Authors` and `SingleAudiobook`, the same books laid out for the other folder types.
 

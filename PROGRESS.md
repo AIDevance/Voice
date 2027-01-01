@@ -215,7 +215,10 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Needed from the repository owner
 
-- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). It cannot install over the test builds.
+- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). The workflow "Release candidate" makes the
+  files for it: the APK without a signature, the source, the license files and their SHA-256. The application ID is
+  `com.aidevance.voicereader` from the first release on. The test builds have another ID, so the release installs next to
+  them and does not take their library.
 
 ## Decisions
 

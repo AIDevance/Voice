@@ -45,7 +45,7 @@ android {
   }
 
   defaultConfig {
-    applicationId = "io.github.shafed.voicereader"
+    applicationId = "com.aidevance.voicereader"
     versionName = providers.gradleProperty("voice.versionName").orNull ?: "1.0.0"
     // format: F-Droid replaces the next line with sed, keep it on one line.
     versionCode =
