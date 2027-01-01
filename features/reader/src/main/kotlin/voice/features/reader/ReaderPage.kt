@@ -52,11 +52,11 @@ internal fun ColumnScope.ReaderPage(
   SideEffect { clock.value = time }
   val heard by
     remember(download.ready) {
-      flow {
-        val chapters = graph.books.get(BookId(audiobook))?.chapters.orEmpty()
-        emitAll(graph.readAlong.sentences(chapters, book, clock))
+        flow {
+          val chapters = graph.books.get(BookId(audiobook))?.chapters.orEmpty()
+          emitAll(graph.readAlong.sentences(chapters, book, clock))
+        }
       }
-    }
       .collectAsStateWithLifecycle(emptyList())
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {

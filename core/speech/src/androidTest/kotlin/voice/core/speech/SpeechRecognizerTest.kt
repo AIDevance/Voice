@@ -74,7 +74,7 @@ class SpeechRecognizerTest {
         .first { shown -> shown.any { it.endMs > 120_000 } }
 
     val texts = shown.map { book.sections[it.section].text.substring(it.range) }
-    shown.zip(texts) { sentence, text ->
+    shown.zip(texts).forEach { (sentence, text) ->
       Log.i("SpeechTest", "${sentence.startMs} to ${sentence.endMs}: $text")
     }
     val first = texts.indexOfFirst { it.startsWith("After a few hours the road") }
