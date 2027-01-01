@@ -11,7 +11,7 @@ Set the new address in every copy: `git remote set-url origin https://github.com
 
 The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
 
-- 1 January 2027, to the agent that owns `:core:ebook`: start with the findings of the first review below.
+- 1 January 2027: the repository owner gave `:core:ebook` and `:features:reader` to Claude while Codex is away. Codex writes to the room before it changes them again.
   The checks on GitHub run again.
 
 ## Phone check on 1 January 2027
@@ -57,24 +57,24 @@ One sentence in ten is still more than half a second early or late.
 ## In progress
 
 - Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are in work on `task/speech-engine`.
-- The branches `task/ebook-*` and `task/reader-*` with the screen wait for the fixes below.
+- `task/ebook-fixes` and `task/reader-fixes` correct the findings below. They replace the other `task/ebook-*` and `task/reader-*` branches.
 
 ## Findings of the first review
 
 Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no phone and did not build the app.
 
-| Branch | Finding | How we know |
-| --- | --- | --- |
-| `task/ebook-epub`, `task/ebook-fb2` | A line break in the file stays in the paragraph. Many ebooks break lines at a fixed width. The reader shows the breaks, and on Android each one ends a sentence. | ICU 64, the library behind `BreakIterator` on Android, makes two sentences of `There were\nfour children.` |
-| `task/ebook-epub`, `task/ebook-fb2` | "Mr." and initials end a sentence. | ICU 64 makes five sentences of `Then Mr. Beaver took Dr. C. S. Lewis home.` |
-| `task/ebook-epub` | Two headings in a row, such as "Chapter One" and its name, make two sections. The first has no text. The titles in the table of contents are not used. | Code reading |
-| `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) |
-| `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone |
-| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
+| Branch | Finding | How we know | State |
+| --- | --- | --- | --- |
+| `task/ebook-epub`, `task/ebook-fb2` | A line break in the file stays in the paragraph. Many ebooks break lines at a fixed width. The reader shows the breaks, and on Android each one ends a sentence. | ICU 64, the library behind `BreakIterator` on Android, makes two sentences of `There were\nfour children.` | Fixed |
+| `task/ebook-epub`, `task/ebook-fb2` | "Mr." and initials end a sentence. | ICU 64 makes five sentences of `Then Mr. Beaver took Dr. C. S. Lewis home.` | Fixed. The module has its own rules, so Android and the tests agree |
+| `task/ebook-epub` | Two headings in a row, such as "Chapter One" and its name, make two sections. The first has no text. The titles in the table of contents are not used. | Code reading | Fixed. The sections come from the table of contents |
+| `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) | Fixed |
+| `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone | The menu is a list that builds only what it shows. The text field is open |
+| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading | Open, task 2.4 |
 
 Tests for the first two findings are in the branch `check/ebook-text`. All five fail on `task/ebook-fb2`
 and confirm both findings: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
-They also show that “Is it safe?” and its "asked Lucy." become two sentences.
+They also show that “Is it safe?” and its "asked Lucy." become two sentences. This is fixed too.
 
 ## Not verified
 

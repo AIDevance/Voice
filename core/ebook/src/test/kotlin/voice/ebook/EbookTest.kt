@@ -171,8 +171,7 @@ class EbookTest {
   @Test
   fun aLineBreakInTheFileIsASpaceButNotInPreformattedText() {
     val body = "<p>There were\n      four <i> children</i>. <br/>\nYes.</p><pre>a  b\n c</pre>"
-    val texts =
-      reader.read(epub(body).inputStream()).sections.first().paragraphs.map { it.text }
+    val texts = reader.read(epub(body).inputStream()).sections.first().paragraphs.map { it.text }
     assertEquals(listOf("There were four children.\nYes.", "a  b\n c"), texts)
   }
 

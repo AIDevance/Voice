@@ -112,7 +112,6 @@ private fun Xml.visible(): Sequence<Xml> =
 private val aroundBreak = Regex(" *\n *")
 private val spaces = Regex(" {2,}")
 
-/** [marks] are the places where the table of contents starts a section. Without it, headings do. */
 private class EpubBody(
   private val chapters: Chapters,
   private val marks: MutableMap<String?, MutableList<Entry>>?,

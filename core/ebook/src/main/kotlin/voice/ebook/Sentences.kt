@@ -10,10 +10,6 @@ private val shortForms =
 
 private val wordsOfOneLetter = setOf('I', 'Я')
 
-/**
- * The ranges touch each other and cover the whole [text]. A line of a verse that starts with a
- * capital letter is a sentence.
- */
 // platform: BreakIterator gives other sentences on Android than in the tests.
 internal fun sentences(text: String): List<IntRange> = buildList {
   var start = 0

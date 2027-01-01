@@ -24,7 +24,7 @@ internal class Xml(val name: String, private val attributes: Map<String, String>
 
 private val space = Regex("[ \t\r\n\u000C]+")
 
-/** A file breaks its lines at any place. This is the white space that a browser shows. */
+// format: A file breaks its lines at any place. This is the white space that a browser shows.
 internal fun String.flow() = replace(space, " ")
 
 internal fun parseXml(input: InputStream): Xml {

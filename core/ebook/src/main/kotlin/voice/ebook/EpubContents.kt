@@ -2,7 +2,6 @@ package voice.ebook
 
 import java.net.URI
 
-/** A line of the table of contents. Without an [id], the section starts at the top of its file. */
 internal class Entry(val level: Int, val title: String, val id: String?)
 
 internal fun link(from: String, href: String): URI =
@@ -11,7 +10,6 @@ internal fun link(from: String, href: String): URI =
 internal val URI.file
   get() = path?.removePrefix("/")
 
-/** The entries by the path of the file. Empty when the book has no table that can be used. */
 internal fun readContents(archive: Archive, path: String, opf: Xml): Map<String, List<Entry>> {
   val items = opf.required("manifest").elements
   val item =
