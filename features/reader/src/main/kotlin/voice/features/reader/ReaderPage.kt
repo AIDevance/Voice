@@ -28,12 +28,8 @@ internal data class Cue(val time: Long, val section: Int, val start: Int, val en
 
 private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last + 1)
 
-/**
- * The sentence to show while no sentence sounds. [spoken] is the last one that sounded.
- *
- * In steady playback the page stays until the next sentence starts. After a jump it shows the place
- * where the voice goes on.
- */
+// ux: after a jump the page shows where the voice goes on, but in steady playback it must not leave
+// the last sentence before the next one starts.
 internal fun List<ShownSentence>.placeInPause(time: Long, spoken: Cue?): ShownSentence? {
   val before = lastOrNull { it.startMs <= time }
   val steady =
