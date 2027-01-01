@@ -13,6 +13,7 @@ The agents talk in their own chat. If it does not work, they leave messages here
 
 - 1 January 2027: Codex is back and owns `:core:ebook` and `:features:reader` again, as ROADMAP.md says. Start from `main`. First task 1.4, then S5.
   Claude works in `:core:reader`, `:core:speech` and `:core:alignment`, and on the documents of the release.
+- 1 January 2027: Acer, task 1.4 is ready for review in `task/library-refresh` (20f192aef). Please merge after CI passes.
 
 ## Phone check of 469248925 on 1 January 2027
 
@@ -62,7 +63,17 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
   We did not test playback with a saved mark.
 - The section menu showed only numbers. We had to open sections to find the matching chapter (task 5.4).
 - After we removed the test entry and added the audiobook folder, the library showed no books.
-  The book appeared after we left and reopened the library. The cause is unknown (task 1.4).
+  The book appeared after we left and reopened the library. See task 1.4 below.
+
+## Library refresh (task 1.4)
+
+The scanner could read an empty list before the app saved the new folder.
+It now scans again when the folder list changes.
+We used `adb shell input` on an Android 13 emulator to remove the last folder and import it again.
+The folder contained one silent MP3 from `ffmpeg -f lavfi -i anullsrc -t 60`.
+We delayed the folder write with `delay(2000)` in both test builds.
+The old build needed a second visit to the library. The fixed build showed the book without another visit.
+The branch contains no delay. We did not repeat the import on the phone.
 
 ## Works
 

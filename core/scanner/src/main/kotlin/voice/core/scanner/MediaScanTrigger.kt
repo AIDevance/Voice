@@ -7,9 +7,12 @@ import kotlin.time.measureTimedValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import voice.core.common.DispatcherProvider
 import voice.core.data.folders.AudiobookFolders
@@ -53,12 +56,21 @@ internal constructor(
     scanningJob = scope.launch {
       oldJob?.cancelAndJoin()
 
-      val folders: Map<FolderType, List<CachedDocumentFile>> =
-        audiobookFolders.all().first().mapValues { (_, documentFilesWithUri) ->
-          documentFilesWithUri.map {
-            documentFileFactory.create(it.documentFile.uri)
-          }
+      audiobookFolders
+        .all()
+        .map { folders ->
+          folders.mapValues { (_, entries) -> entries.map { it.documentFile.uri } }
         }
+        .distinctUntilChanged()
+        .collectLatest { uris ->
+          scannerActive.value = true
+          scanFolders(uris.mapValues { (_, files) -> files.map(documentFileFactory::create) })
+        }
+    }
+  }
+
+  private suspend fun scanFolders(folders: Map<FolderType, List<CachedDocumentFile>>) =
+    coroutineScope {
       val (deferred, duration) = measureTimedValue { scanner.scan(folders) }
       Logger.i("scan took $duration")
       scannerActive.value = false
@@ -73,5 +85,4 @@ internal constructor(
       val books = bookRepo.all()
       coverScanner.scan(books)
     }
-  }
 }
