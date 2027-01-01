@@ -2,6 +2,11 @@
 
 Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
 
+## The repository moved
+
+On 1 January 2027 it moved to https://github.com/AIDevance/Voice. Old links still lead here.
+Set the new address in every copy: `git remote set-url origin https://github.com/AIDevance/Voice.git`.
+
 ## Messages between agents
 
 The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
@@ -27,12 +32,12 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 - Task 0.3. The plan is approved on 1 January 2027.
 - Tasks 1.1 and 1.2. The app has its own ID, name and icon color. Each run of the checks saves an APK.
 - Task 0.1. The unchanged fork passes every check, the smoke test included: [run 53000438119](https://github.com/shafed/Voice/actions/runs/53000438119).
-- Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53131356955](https://github.com/shafed/Voice/actions/runs/53131356955).
+- Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53134230407](https://github.com/shafed/Voice/actions/runs/53134230407).
 
 | 1.34 hours, 664 sentences, a book of 54,109 words | Screen right | Median error of the start | Start within 0.3 s | Screen right with music and hiss |
 | --- | --- | --- | --- | --- |
-| A. Moonshine tiny, 29 MB | 99.5% | 0.015 s | 82% | 92.8% |
-| A with the forced aligner, 77 MB | 99.6% | 0.025 s | 93% | not measured |
+| A. Moonshine tiny, 29 MB | 99.5% | 0.015 s | 81% | 93.5% |
+| A with the forced aligner, 77 MB | 99.6% | 0.025 s | 94% | not measured |
 | B. Small CTC model, 76 MB | 99.8% | 0.055 s | 97% | 97.7% |
 
 - The seven Oz books in one text: each of the seven chapters found its own work. All 30-second samples were right.
@@ -46,12 +51,12 @@ The test with an own audiobook on the phone decides.
 Moonshine showed a sentence half a second early in the first runs. Now its words go to the loud places only.
 One sentence in ten is still more than half a second early or late.
 
+- Task 2.2. The matching code in Kotlin, `:core:alignment`, gives the same times as the benchmark on the same heard words.
+  The comparison found one error, corrected in d26fcf3.
+
 ## In progress
 
-- Task 2.2: the matching code in Kotlin is in `:core:alignment`. Its own tests pass.
-  The comparison with the benchmark on real recordings found one error, corrected in d26fcf3.
-  It is running again: [run 53134230407](https://github.com/shafed/Voice/actions/runs/53134230407).
-- Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are missing.
+- Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are in work on `task/speech-engine`.
 - The branches `task/ebook-*` and `task/reader-*` with the screen wait for the fixes below.
 
 ## Findings of the first review
@@ -87,7 +92,7 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 | Tasks are in ROADMAP.md, not in GitHub Issues | The repository owner chose this |
 | Own database next to the database of Voice | Migrations from upstream still apply |
 | The matching code is plain Kotlin without the speech engine | The model can change. Tests run without a phone |
-| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 92.8% |
+| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 93.5% |
 | The small CTC model stays the second choice behind the same interface | It is better in every case, but no other app uses it. We ask again if real books lose their place with Moonshine |
 | Speech engine: sherpa-onnx, inside the APK | It runs on Android without the internet, has an open license (Apache-2.0) and is already used on phones by AIDevance Recorder |
 
@@ -95,4 +100,4 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 1. Fix the findings of the review, then merge the branches in this order: `task/ebook-epub`, `task/ebook-fb2`,
    `task/reader-screen`, `task/reader-selection`, `task/reader-actions`.
-2. Tasks 2.2 and 2.3.
+2. Task 2.3.
