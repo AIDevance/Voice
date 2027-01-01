@@ -18,7 +18,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | --- | --- | --- |
 | 1.1 Own application ID, name and icon color | 0.3 | The APK installs next to Voice |
 | 1.2 An APK from GitHub Actions for each merge | 1.1 | The APK is an artifact of the run |
-| 1.3 A permanent signing key as a repository secret | The repository owner | A second APK installs over the first one and keeps the data |
+| 1.3 One permanent signing key. AIDevance signs each release on its own computer, and the key stays there | AIDevance | A second APK installs over the first one and keeps the data |
 | 1.4 Check library updates after import | 1.1 | Remove the last entry and import a folder. The book appears without reopening the library. |
 
 ## S2. One book from start to end

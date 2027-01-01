@@ -34,26 +34,26 @@ class ReadAlongTest {
 
   @Test
   fun `shows the sentence that the voice reads`() {
-    assertEquals(sentence(10), shownAt(10 * SENTENCE_MS + 100))
+    assertEquals(sentence(10), shownAt(10 * SENTENCE_MS + PAUSE_MS))
   }
 
   @Test
   fun `counts the time of the second file from the start of the audiobook`() {
-    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + 100))
+    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + PAUSE_MS))
   }
 
   @Test
   fun `keeps the heard words`() {
-    val before = shownAt(10 * SENTENCE_MS + 100)
+    val before = shownAt(10 * SENTENCE_MS + PAUSE_MS)
     read.clear()
 
-    assertEquals(before, shownAt(10 * SENTENCE_MS + 100, readAlong(recognizer = null)))
+    assertEquals(before, shownAt(10 * SENTENCE_MS + PAUSE_MS, readAlong(recognizer = null)))
     assertEquals(emptyList(), read)
   }
 
   @Test
   fun `hears the new place after a jump back`() = runBlocking {
-    val place = 10 * SENTENCE_MS + 100
+    val place = 10 * SENTENCE_MS + PAUSE_MS
     time.value = 90 * SENTENCE_MS
 
     val _ =
@@ -73,14 +73,14 @@ class ReadAlongTest {
         },
       )
 
-    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + 100, broken))
+    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + PAUSE_MS, broken))
   }
 
   @Test
   fun `a mark tells which copy of the text the voice reads`() = runBlocking {
     val twice = numbers.copy(sections = numbers.sections + numbers.sections)
     val copy = numbers.sections.size
-    time.value = 10 * SENTENCE_MS + 100
+    time.value = 10 * SENTENCE_MS + PAUSE_MS
 
     val shown =
       readAlong()
@@ -95,7 +95,7 @@ class ReadAlongTest {
 
     assertEquals(1f, readAlong().prepare(chapters, time).last())
     assertEquals(listOf("two", "one", "two"), read)
-    assertEquals(sentence(3), shownAt(3 * SENTENCE_MS + 100, readAlong(recognizer = null)))
+    assertEquals(sentence(3), shownAt(3 * SENTENCE_MS + PAUSE_MS, readAlong(recognizer = null)))
   }
 
   @Test
@@ -121,12 +121,12 @@ class ReadAlongTest {
     val other = chapters.take(1)
     val preparation = launch { readAlong.prepare(chapters, MutableStateFlow(0L)).collect() }
 
-    time.value = 20 * SENTENCE_MS + 100
+    time.value = 20 * SENTENCE_MS + PAUSE_MS
     val _ =
       readAlong.sentences(other, numbers, time).first { shown ->
         shown.any { it.covers(time.value) }
       }
-    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + 100, readAlong))
+    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + PAUSE_MS, readAlong))
     preparation.join()
     assertEquals(1, most)
   }
@@ -167,6 +167,9 @@ private fun ShownSentence.covers(timeMs: Long) = timeMs in startMs until endMs
 
 private const val SENTENCES_IN_FILE = 60
 private const val SENTENCE_MS = 3000L
+
+// guard: until the next sentence is heard, the one before it stays for three seconds.
+private const val PAUSE_MS = 2600L
 
 private val chapters =
   listOf("one", "two").map {

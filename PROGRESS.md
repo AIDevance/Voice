@@ -206,7 +206,7 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Needed from the repository owner
 
-- A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
+- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). It cannot install over the test builds.
 
 ## Decisions
 
@@ -222,5 +222,5 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 ## Next
 
 1. Check the chapter change on the phone again and compare ten positions with the audio.
-2. A signing key, see above.
+2. The first signed APK, see above.
 3. Turn on Issues, then the first release (8.4).
