@@ -45,7 +45,6 @@ internal class Chapters {
   private var level = 0
   private var title: String? = null
 
-  /** A section with a [name] stays when it has no text, such as a part that holds chapters. */
   fun start(depth: Int, name: String? = null) {
     flush()
     level = depth
@@ -60,6 +59,7 @@ internal class Chapters {
   }
 
   private fun flush() {
+    // product: A part that holds only chapters stays in the list of sections.
     if (paragraphs.isNotEmpty() || title != null) sections.add(Section(title, level, paragraphs))
     paragraphs = mutableListOf()
   }
