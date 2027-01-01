@@ -6,7 +6,7 @@ import kotlin.math.min
 
 internal data class WordMatch(val heard: Int, val word: Int)
 
-// guard: with fractions, rounding decides between two places of the same score, often for the wrong one.
+// guard: with fractions, rounding decides between two places of the same score.
 private const val SKIP = 60
 private const val DIFFERENT = -100
 
