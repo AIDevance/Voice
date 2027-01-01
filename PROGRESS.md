@@ -14,6 +14,40 @@ The agents talk in their own chat. If it does not work, they leave messages here
 - 1 January 2027: Codex is back and owns `:core:ebook` and `:features:reader` again, as ROADMAP.md says. Start from `main`. First task 1.4, then S5.
   Claude works in `:core:reader`, `:core:speech` and `:core:alignment`, and on the documents of the release.
 
+## Phone check of 469248925 on 1 January 2027
+
+We built `task/read-along` with `./gradlew :app:assembleFossDebug` and installed it with `adb install -r`.
+We used a Samsung SM-S721B, an English MP3 audiobook and an EPUB that contains several books.
+The first import showed one book immediately. We did not remove and add it again.
+The model downloaded in the reader. The first highlight appeared, but we did not time the initial download and search.
+
+### Chapter change
+
+We used `adb shell input tap` to advance from chapter 9 to chapter 10 on pause.
+The player changed chapters. The reader still showed chapter 9 at 00:00 after the search.
+We checked the first word with `adb shell run-as io.github.shafed.voicereader` in `no_backup/heard`.
+Its start was 990 ms. At zero, no sentence covers the position.
+In `ReaderPage`, automatic scrolling changes the section only when a sentence is active.
+The old page can therefore stay on screen until playback starts.
+
+We recorded the screen with `adb shell screenrecord --size 360x780`.
+We used `ffmpeg` with `crop=110:26:18:152,signalstats,metadata=print` to time the highlight on the heading.
+The first change at Play was at 0.947 s. The heading of chapter 10 lit up at 2.263 s.
+The delay was 1.32 s with speech data already available. This excludes the time to find the chapter.
+
+### Short playback check
+
+We stopped early at the owner's request. We did not complete the 15-minute test.
+In chapter 10, `adb shell dumpsys battery` showed 35.3 °C before playback and 35.0 °C after the pause.
+The last position from `adb shell dumpsys media_session` was 201609 ms.
+The largest sample from `adb shell dumpsys meminfo io.github.shafed.voicereader` across both runs was 480621 KB PSS.
+The active track showed zero underruns in the samples from `adb shell dumpsys media.audio_flinger`.
+We did not check the sound by ear.
+
+We compared `adb exec-out screencap -p` with recognized words near the playback position in the speech cache.
+The highlighted text matched at 123818 ms in chapter 3 and at 75961 and 150838 ms in chapter 10.
+These checks use the app's own recognition. We did not verify ten positions against independent audio.
+
 ## Phone check on 1 January 2027
 
 We tested the local debug APK on a Samsung Galaxy S24 FE with the workspace on `task/reader-actions`.
@@ -128,9 +162,9 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Not verified
 
-- Speed, memory, heat and battery on a phone.
+- Sustained speed, memory, heat and battery use on a phone.
 - Whether the speech engine can open a model in the shared folder without a copy.
-- `:core:speech` on a real phone. The release APK with the engine was built, but nobody started it.
+- Speech recognition in the release APK on a phone. We tested the debug APK.
 - A start in the middle of an MP3 file with a variable bit rate. Android can guess the time there, and the player can guess another one.
 
 ## Needed from the repository owner
@@ -150,6 +184,6 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. A test of task 2.4 with an own audiobook on the phone.
+1. Check the chapter change on pause and compare ten positions with the audio.
 2. A signing key, see above.
 3. Tasks 8.1 to 8.3, then the first release.
