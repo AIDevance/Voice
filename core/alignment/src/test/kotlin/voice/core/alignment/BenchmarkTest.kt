@@ -8,7 +8,7 @@ import org.junit.Assume.assumeTrue
 
 class BenchmarkTest {
 
-  // mirror: research/alignment/bench.py writes these files from real recordings.
+  // mirror: .github/workflows/alignment_benchmark.yml makes these files from real recordings.
   private val folder = System.getenv("ALIGNMENT_EXPORT")?.let(::File)
 
   @Test
