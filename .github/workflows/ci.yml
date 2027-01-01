@@ -11,6 +11,10 @@ on:
         description: Run the smoke test outside main
         type: boolean
         default: true
+      run_speech:
+        description: Run the speech test on an emulator outside main
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -92,6 +96,36 @@ jobs:
           node-version: '26'
       - name: Check that each comment names its reason
         run: scripts/check_comment_reasons.ts
+  speech:
+    if: github.ref == 'refs/heads/main' || inputs.run_speech
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build_setup
+      - name: Build
+        run: ./gradlew :core:speech:assembleDebugAndroidTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Speech test
+        uses: reactivecircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            ./gradlew :core:speech:connectedDebugAndroidTest
+            adb logcat -d -s SpeechTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: speech-test
+          path: core/speech/build/reports/androidTests
   smoke:
     if: github.ref == 'refs/heads/main' || inputs.run_smoke
     runs-on: ubuntu-latest
