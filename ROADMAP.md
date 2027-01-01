@@ -53,7 +53,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | 5.1 Full screen, scroll, font size, themes | 2.4 | T3 and T4 pass |
 | 5.2 Selection that survives playback | 5.1 | T5 passes in a UI test |
 | 5.3 Copy, translate, share, ask an AI, listen | 5.2 | The request tests pass, also at the start and end of a book |
-| 5.4 Show section titles in the reader menu | 5.1 | Listeners can find a chapter by title. Sections without titles keep their numbers. |
+| 5.4 Show section titles in the reader menu | 5.1 | Listeners can find a chapter by title. An EPUB without headings takes the titles from its table of contents. Sections without titles keep their numbers. |
 
 ## S6. More books
 
@@ -86,6 +86,5 @@ One agent works in a module at a time. No module has two writers.
 | Area | Owner |
 | --- | --- |
 | Architecture, `:core:alignment`, `:core:speech`, `:core:reader`, merges | Claude |
-| `:core:ebook` (2.1, 6.1), then checks on the phone | Codex, after its start |
-| `:features:reader` | Claude. It can move to Codex after S2. |
+| `:core:ebook` (2.1, 6.1), application ID and APK (1.1, 1.2), `:features:reader` (S5), checks on the phone | Codex |
 | Independent review (7.2) | An agent that did not write the code |
