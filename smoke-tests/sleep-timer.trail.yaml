@@ -10,9 +10,9 @@ trail:
     recording:
       android:
         - android_forceStop:
-            appId: de.ph1b.audiobook
+            appId: io.github.shafed.voicereader
         - openApp:
-            appId: de.ph1b.audiobook
+            appId: io.github.shafed.voicereader
 
   - step: "Open the book Treeman"
     recording:

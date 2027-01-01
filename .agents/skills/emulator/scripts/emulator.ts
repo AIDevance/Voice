@@ -12,7 +12,7 @@ const DEVICE = "Pixel 9";
 const API_LEVEL = "36";
 // format: simlock's longest lease. `start` again renews it.
 const TTL = "4h";
-export const PACKAGE = "de.ph1b.audiobook";
+export const PACKAGE = "io.github.shafed.voicereader";
 export const ACTIVITY = `${PACKAGE}/voice.app.MainActivity`;
 const DESTINATION_PREFIX = "voice.navigation.Destination.";
 const SMOKE_SNAPSHOT = "voice-smoke";
