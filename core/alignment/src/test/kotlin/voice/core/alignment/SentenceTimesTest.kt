@@ -1,4 +1,4 @@
-package voice.alignment
+package voice.core.alignment
 
 import kotlin.math.abs
 import kotlin.random.Random

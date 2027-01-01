@@ -1,4 +1,4 @@
-package voice.alignment
+package voice.core.alignment
 
 import java.text.Normalizer
 

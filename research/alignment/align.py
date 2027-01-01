@@ -238,8 +238,8 @@ def cut(sound, longest=9.0, pause=0.45, least=1.0):
     """Pieces (start, end) in samples. Cut at pauses; a long speech at its quietest place, as AIDevance Recorder does."""
     n = len(sound) // STEP
     levels = levels_of(sound)
-    floor = np.percentile(levels, 10)
-    quiet = levels < max(floor + 8, -58)
+    floor, loud = np.percentile(levels, [10, 95])
+    quiet = levels < max(min(floor + 8, loud - 3), -58)
     most, few = int(longest * 1000 / 30), int(least * 1000 / 30)
     hold = int(pause * 1000 / 30)
     out, start, silence = [], 0, 0

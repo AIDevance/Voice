@@ -1,4 +1,4 @@
-package voice.alignment
+package voice.core.alignment
 
 import java.io.File
 import kotlin.math.abs

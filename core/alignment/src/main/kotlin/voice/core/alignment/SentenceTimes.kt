@@ -1,4 +1,4 @@
-package voice.alignment
+package voice.core.alignment
 
 import kotlin.math.max
 import kotlin.math.min
