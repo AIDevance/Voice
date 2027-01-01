@@ -35,5 +35,6 @@ private const val LONGEST = 9000 / STEP_MS
 private const val SHORTEST = 1000 / STEP_MS
 private const val PAUSE = 450 / STEP_MS
 
-private fun quietestStep(levels: DoubleArray, steps: IntRange): Int =
-  steps.minBy { step -> (step - 1..step + 1).sumOf { if (it in steps) levels[it] else 0.0 } }
+private fun quietestStep(levels: DoubleArray, steps: IntRange): Int = steps.minBy { step ->
+  (step - 1..step + 1).sumOf { if (it in steps) levels[it] else 0.0 }
+}

@@ -60,9 +60,10 @@ class SoundTest {
     assertEquals(emptyList(), wordTimes(FloatArray(10), "word", startMs = 0))
   }
 
-  private fun voice(ms: Int, loud: Float = 0.3f) = FloatArray(ms * SAMPLES_PER_MS) {
-    loud * sin(2 * PI * 200 * it / SAMPLE_RATE).toFloat() + noise()
-  }
+  private fun voice(ms: Int, loud: Float = 0.3f) =
+    FloatArray(ms * SAMPLES_PER_MS) {
+      loud * sin(2 * PI * 200 * it / SAMPLE_RATE).toFloat() + noise()
+    }
 
   private fun silence(ms: Int) = FloatArray(ms * SAMPLES_PER_MS) { noise() }
 
