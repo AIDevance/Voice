@@ -79,6 +79,22 @@ class SentenceTimesTest {
   }
 
   @Test
+  fun aPlaceSetInTheSecondCopyDoesNotMoveTheFirst() {
+    val work = works.first()
+    val twice = work + work
+    val reading = read(twice.indices, twice)
+    val known = KnownPlace(reading.starts.getValue(400), 400)
+    for (part in listOf(20..120, 300..390)) {
+      val from = reading.starts.getValue(part.first)
+      val to = reading.starts.getValue(part.last)
+      val heard = reading.heard.filter { it.startMs in from..to }
+      val times = BookIndex(twice).sentenceTimes(heard, listOf(known))
+      assertEquals(emptySet(), times.map { it.sentence }.toSet() - part.toSet())
+      assertTrue(times.size >= 0.95 * part.count(), "${times.size} of ${part.count()}")
+    }
+  }
+
+  @Test
   fun aPlaceSetByHandIsStrongerThanTheSearch() {
     val work = works.first()
     val edition =
