@@ -111,18 +111,20 @@ def find(book, words):
 
 
 def close(a, b):
+    """How alike two words are, in percent."""
     if a == b:
-        return 1.0
+        return 100
     if len(a) < 4 or len(b) < 4 or abs(len(a) - len(b)) > 2:
-        return 0.0
+        return 0
     pairs = Counter(zip(a, a[1:])) & Counter(zip(b, b[1:]))
-    return 2 * sum(pairs.values()) / (len(a) + len(b) - 2)
+    return 200 * sum(pairs.values()) // (len(a) + len(b) - 2)
 
 
 def match(book, words, lo, hi):
     """Global alignment of the words with book.words[lo:hi]; the ends of the window are free.
 
-    Gives pairs (index in words, index in the book).
+    Gives pairs (index in words, index in the book). The scores are whole numbers: with fractions, rounding decides
+    between two places of the same score.
     """
     lo, hi = max(0, lo), min(len(book.words), hi)
     window = book.words[lo:hi]
@@ -132,27 +134,27 @@ def match(book, words, lo, hi):
     vocabulary = {}
     for j, w in enumerate(window):
         vocabulary.setdefault(w, []).append(j)
-    score = np.zeros(m + 1, np.float32)
+    score = np.zeros(m + 1, np.int32)
     back = np.zeros((n + 1, m + 1), np.int8)
-    ramp = np.arange(m + 1, dtype=np.float32) * 0.6
+    ramp = np.arange(m + 1, dtype=np.int32) * 60
     cache = {}
     for i in range(1, n + 1):
         text = words[i - 1].text
         if text not in cache:
-            row = np.full(m, -1.0, np.float32)
+            row = np.full(m, -100, np.int32)
             for w, places in vocabulary.items():
                 likeness = close(text, w)
-                if likeness >= 0.6:
+                if likeness >= 60:
                     row[places] = 2 * likeness
             cache[text] = row
         diagonal = score[:-1] + cache[text]
-        up = score - 0.6
+        up = score - 60
         new = up.copy()
         new[1:] = np.maximum(new[1:], diagonal)
         step = np.where(new[1:] == diagonal, 1, 2).astype(np.int8)
         # Skipping book words: a running maximum instead of a loop over the window.
         run = np.maximum.accumulate(new + ramp) - ramp
-        back[i, 1:] = np.where(run[1:] > new[1:] + 1e-4, 3, step)
+        back[i, 1:] = np.where(run[1:] > new[1:], 3, step)
         back[i, 0] = 2
         score = run
     j = int(np.argmax(score))

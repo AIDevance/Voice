@@ -6,8 +6,9 @@ import kotlin.math.min
 
 internal data class WordMatch(val heard: Int, val word: Int)
 
-private const val SKIP = 0.6f
-private const val DIFFERENT = -1f
+// guard: with fractions, rounding decides between two places of the same score, often for the wrong one.
+private const val SKIP = 60
+private const val DIFFERENT = -100
 
 internal fun BookIndex.follow(heard: List<String>): List<WordMatch> {
   val result = mutableListOf<WordMatch>()
@@ -58,9 +59,9 @@ private fun BookIndex.match(heard: List<String>, from: Int, to: Int): List<WordM
 
   val columns = window.size + 1
   val moves = Array(heard.size) { ByteArray(columns) }
-  val scores = HashMap<String, FloatArray>()
-  var previous = FloatArray(columns)
-  var current = FloatArray(columns)
+  val scores = HashMap<String, IntArray>()
+  var previous = IntArray(columns)
+  var current = IntArray(columns)
   for (row in heard.indices) {
     val pairs = scores.getOrPut(heard[row]) { pairScores(heard[row], window) }
     val rowMoves = moves[row]
@@ -104,20 +105,20 @@ private const val PAIR: Byte = 1
 private const val SKIP_HEARD: Byte = 2
 private const val SKIP_WORD: Byte = 3
 
-private fun pairScores(heard: String, window: List<String>): FloatArray {
-  val known = HashMap<String, Float>()
-  return FloatArray(window.size) { index ->
+private fun pairScores(heard: String, window: List<String>): IntArray {
+  val known = HashMap<String, Int>()
+  return IntArray(window.size) { index ->
     known.getOrPut(window[index]) {
       val likeness = likeness(heard, window[index])
-      if (likeness >= 0.6f) 2 * likeness else DIFFERENT
+      if (likeness >= 60) 2 * likeness else DIFFERENT
     }
   }
 }
 
-private fun likeness(one: String, other: String): Float {
-  if (one == other) return 1f
-  if (one.length < 4 || other.length < 4 || abs(one.length - other.length) > 2) return 0f
+private fun likeness(one: String, other: String): Int {
+  if (one == other) return 100
+  if (one.length < 4 || other.length < 4 || abs(one.length - other.length) > 2) return 0
   val left = other.zipWithNext().toMutableList()
   val common = one.zipWithNext().count { left.remove(it) }
-  return 2f * common / (one.length + other.length - 2)
+  return 200 * common / (one.length + other.length - 2)
 }
