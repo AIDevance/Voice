@@ -24,7 +24,7 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 | --- | --- | --- | --- | --- |
 | A. Moonshine tiny, 29 MB | 99.4% | 0.56 s | 13% | 93.1% |
 | A with the forced aligner, 77 MB | 99.6% | 0.025 s | 93% | not measured |
-| **B. Small CTC model, 76 MB** | **99.8%** | **0.055 s** | **97%** | **97.6%** |
+| B. Small CTC model, 76 MB | 99.8% | 0.055 s | 97% | 97.6% |
 
 - The seven Oz books in one text: each of the seven chapters found its own work. All 30-second samples were right.
   Of the 15-second samples none was wrong, and up to one in each chapter gave no answer.
@@ -71,8 +71,8 @@ Tests for the first two findings are in the branch `check/ebook-text`. They did 
 | Tasks are in ROADMAP.md, not in GitHub Issues | The repository owner chose this |
 | Own database next to the database of Voice | Migrations from upstream still apply |
 | The matching code is plain Kotlin without the speech engine | The model can change. Tests run without a phone |
-| First model: the small CTC model (`sherpa-onnx-nemo-ctc-en-conformer-small`, CC BY 4.0) | The only way above 95% in every case of the benchmark. One model gives the words and their times |
-| Moonshine stays the second choice behind the same interface | AIDevance Recorder uses the same file, so a phone with Recorder needs no download. It fell to 93.1% with music and hiss |
+| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 93.1% |
+| The small CTC model stays the second choice behind the same interface | It is better in every case, but no other app uses it. We ask again if real books lose their place with Moonshine |
 | Speech engine: sherpa-onnx, inside the APK | It runs on Android without the internet, has an open license (Apache-2.0) and is already used on phones by AIDevance Recorder |
 
 ## Next
