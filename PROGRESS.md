@@ -51,13 +51,44 @@ The test with an own audiobook on the phone decides.
 Moonshine showed a sentence half a second early in the first runs. Now its words go to the loud places only.
 One sentence in ten is still more than half a second early or late.
 
-- Task 2.2. The matching code in Kotlin, `:core:alignment`, gives the same times as the benchmark on the same heard words.
-  The comparison found one error, corrected in d26fcf3.
+### Task 2.3: speech on the phone
+
+- `SoundReader` reads an audio file with the decoders of Android. It gives pieces of 16 kHz sound, cut at pauses. It holds about one minute of sound in memory.
+- `openSpeechRecognizer` opens the model with sherpa-onnx 2.0.4 and turns each piece into words with times.
+- `SpeechModelDownloader` gets the model, 29 MB. It shows the size, the progress and the error, and it continues after a break.
+  It refuses a file with another SHA-256. Our SHA-256 of the model is equal to the one in the catalog of AIDevance/voice-models.
+- The folder of the model is in one place, `SpeechModule`. It is private and not in the backup.
+- The build takes the engine from its release on GitHub and stops if the SHA-256 is different.
+
+How we checked it:
+
+| Check | Result |
+| --- | --- |
+| Emulator, Android 16, x86_64: [run 53142857434](https://github.com/shafed/Voice/actions/runs/53142857434) | The app code downloads the model and reads the first 90 seconds of a LibriVox chapter. It hears 95 of the 103 words of the test passage, 92%. The limit of the test is 85% |
+| Emulator, an M4B file with three beeps | Each beep is within 0.06 s of its time, also when the reading starts in the middle |
+| Unit tests with a mock server | Break, damaged file, web page instead of the file, server error, no space, two taps, names that leave the folder |
+| Word errors after an MP3 of 64 kbit/s: a Python copy of our resampling against ffmpeg, on a cloud computer | 10.1% and 10.4% on 60 LibriSpeech recordings, 734 words. So the errors come from the model |
+| The real server | A download from byte 20,000,000 gives the published file (`curl` with a range) |
+
+The emulator test takes 5 to 6 minutes. It runs on `main` and by request, not on pull requests:
+`gh workflow run ci.yml -R AIDevance/Voice --ref <branch> -f run_smoke=false -f run_speech=true`.
+It needs archive.org, because the repository holds no recordings.
+
+The growth of the APK, `./gradlew :app:assembleFossDebug :app:assembleFossRelease` with and without the module in `:app`:
+
+| APK | Without | With | Growth |
+| --- | --- | --- | --- |
+| Release, not signed | 12.3 MB | 39.1 MB | 26.8 MB |
+| Debug | 68.4 MB | 95.4 MB | 27.0 MB |
+
+Almost all of it is one library of 26.5 MB for `arm64-v8a`. The library for `x86_64` is only in the APK of the emulator test.
+
+- On other processors than `arm64-v8a` the engine does not start. The smoke test on GitHub uses `x86_64`.
+  If it must recognize speech, add that library to the debug APK in `core/speech/build.gradle.kts`.
 
 ## In progress
 
-- Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are in work on `task/speech-engine`.
-- `task/ebook-fixes` and `task/reader-fixes` correct the findings below. They replace the other `task/ebook-*` and `task/reader-*` branches.
+- Task 2.4: `:core:reader` joins the ebook, the speech engine and the position of the player. Branch `task/read-along`.
 
 ## Findings of the first review
 
@@ -80,6 +111,8 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 - Speed, memory, heat and battery on a phone.
 - Whether the speech engine can open a model in the shared folder without a copy.
+- `:core:speech` on a real phone. The release APK with the engine was built, but nobody started it.
+- A start in the middle of an MP3 file with a variable bit rate. Android can guess the time there, and the player can guess another one.
 
 ## Needed from the repository owner
 
@@ -98,5 +131,6 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. Merge `task/reader-fixes`. It holds the ebook module, the reader screen, selection and its actions.
-2. Task 2.3.
+1. Task 2.4, then a test with an own audiobook on the phone.
+2. A signing key, see above.
+3. Tasks 8.1 to 8.3, then the first release.
