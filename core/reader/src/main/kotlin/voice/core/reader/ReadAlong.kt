@@ -77,7 +77,9 @@ internal constructor(
     }
   }
     .onStart { reading.value = chapters }
-    .onCompletion { val _ = reading.compareAndSet(chapters, null) }
+    .onCompletion {
+      val _ = reading.compareAndSet(chapters, null)
+    }
     .flowOn(Dispatchers.Default)
 
   // product: the page of another book goes first, because someone looks at it now.
@@ -104,7 +106,9 @@ internal constructor(
     send(progress.first())
   }
     .onStart { preparing.value = chapters }
-    .onCompletion { val _ = preparing.compareAndSet(chapters, null) }
+    .onCompletion {
+      val _ = preparing.compareAndSet(chapters, null)
+    }
     .flowOn(Dispatchers.Default)
 
   private fun sounds(chapters: List<Chapter>, recordings: List<Recording>) =
