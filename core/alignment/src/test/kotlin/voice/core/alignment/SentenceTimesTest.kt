@@ -71,6 +71,25 @@ class SentenceTimesTest {
   }
 
   @Test
+  fun aNumberSaidInTheIntroductionDoesNotMoveTheChapterName() {
+    val intro =
+      "chapter five of the road to us by l frankbam this labor ox recording is in the public " +
+        "domain chapter"
+    val chapter =
+      listOf("5.", "The Rainbow's Daughter", "Toto, now allowed to run about, was glad to be free.")
+    val read = "five the rainbows daughter toto now allowed to run about was glad to be free"
+    val heard =
+      "$intro $read".split(' ').mapIndexed { index, word ->
+        HeardWord(word, index * 300L, index * 300L + 300)
+      }
+    val start = intro.split(' ').size * 300L
+    assertEquals(
+      listOf(start, start + 300, start + 1200),
+      BookIndex(chapter).sentenceTimes(heard).map { it.startMs },
+    )
+  }
+
+  @Test
   fun nothingIsFoundInSilenceOrInAnEmptyBook() {
     assertEquals(emptyList(), collection.sentenceTimes(emptyList()))
     assertEquals(emptyList(), BookIndex(emptyList()).sentenceTimes(read(0..20).heard))
