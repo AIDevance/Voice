@@ -19,6 +19,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | 1.1 Own application ID, name and icon color | 0.3 | The APK installs next to Voice |
 | 1.2 An APK from GitHub Actions for each merge | 1.1 | The APK is an artifact of the run |
 | 1.3 A permanent signing key as a repository secret | The repository owner | A second APK installs over the first one and keeps the data |
+| 1.4 Check library updates after import | 1.1 | Remove the last entry and import a folder. The book appears without reopening the library. |
 
 ## S2. One book from start to end
 
@@ -52,6 +53,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 | 5.1 Full screen, scroll, font size, themes | 2.4 | T3 and T4 pass |
 | 5.2 Selection that survives playback | 5.1 | T5 passes in a UI test |
 | 5.3 Copy, translate, share, ask an AI, listen | 5.2 | The request tests pass, also at the start and end of a book |
+| 5.4 Show section titles in the reader menu | 5.1 | Listeners can find a chapter by title. An EPUB without headings takes the titles from its table of contents. Sections without titles keep their numbers. |
 
 ## S6. More books
 
@@ -71,6 +73,18 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 
 The first useful version is S1 to S4 with the panel of 2.4. S5 and S6 complete the requirements.
 
+## S8. Publication
+
+The app is a modified version of Voice under GPL-3.0. The first public version comes after S2.
+
+| Task | Depends on | Done when |
+| --- | --- | --- |
+| 8.1 README: a modified version of Voice by Paul Woitaschek, since when, what we added, the license, no connection with the author | 0.3 | A reader of the first screen knows all of this |
+| 8.2 The same in the app. Questions and error reports go to this repository. Own privacy text. The support screen says that the money goes to the author of Voice, or it is not there | 1.1 | No link in the app sends our users to the author of Voice by mistake |
+| 8.3 A list of everything taken from others: speech engine, model, fonts, libraries, each with its license | 2.3 | Each part of the APK is in the list |
+| 8.4 A release: a tag on the exact source, the signed APK, its SHA-256, the license, the list from 8.3, a link to the source | 1.3, 2.4, 8.1 to 8.3 | The APK from the link installs, and the tag builds the same version |
+| 8.5 A page with a description, screenshots and the download link, in English and Russian | 8.4 | The link on the page gives the released file |
+
 ## Later
 
 - A mark for each word instead of each sentence, if the phone is fast enough.
@@ -84,6 +98,5 @@ One agent works in a module at a time. No module has two writers.
 | Area | Owner |
 | --- | --- |
 | Architecture, `:core:alignment`, `:core:speech`, `:core:reader`, merges | Claude |
-| `:core:ebook` (2.1, 6.1), then checks on the phone | Codex, after its start |
-| `:features:reader` | Claude. It can move to Codex after S2. |
+| `:core:ebook` (2.1, 6.1), application ID and APK (1.1, 1.2), `:features:reader` (S5), checks on the phone | Codex |
 | Independent review (7.2) | An agent that did not write the code |
