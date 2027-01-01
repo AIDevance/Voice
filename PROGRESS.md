@@ -41,8 +41,13 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 The CTC model learned from recordings of the same kind as these, so its numbers can be lower on other readers.
 The test with an own audiobook on the phone decides.
 
+Moonshine shows a sentence half a second early, because its words were spread over the silence around the speech too.
+The branch `task/alignment` spreads them over the loud places only. This is not measured yet.
+
 ## In progress
 
+- Task 2.2, branch `task/alignment`: the matching code in Kotlin. Its own tests pass in the online Kotlin compiler.
+  The comparison with the benchmark on real recordings waits for GitHub Actions.
 - The branches `task/*` have a first review. They wait for the fixes below and for the approval of the plan (task 0.3).
 
 ## Findings of the first review

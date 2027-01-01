@@ -61,6 +61,8 @@ include(":baselineprofile")
 
 include(":navigation")
 
+include(":core:alignment")
+
 include(":core:analytics:api")
 
 include(":core:analytics:noop")
@@ -146,6 +148,8 @@ include(":core:foldersync")
 include(":core:freebooks")
 
 include(":features:freeBooks")
+
+include(":core:speech")
 
 include(":core:store:api")
 
