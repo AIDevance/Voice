@@ -179,7 +179,7 @@ Limits for now:
 - 3.3, search: `ReadAlong.sentences` takes the marks of the listener. Within 10 seconds of a mark, the mark is stronger than the search.
   Farther away, it only tells which of several equal parts of the book the voice reads. Its time counts from the start of the audiobook.
   Unit tests: two equal works, another edition of the same text, a mark in the second part while the voice reads the first.
-- 3.3, page: the reader gives the marks of "Link here" to `ReadAlong`, and a new mark moves the page at once. "Remove this link" takes a wrong mark away. Still open: test a correction on the phone.
+- 3.3, page: the reader gives the marks of "Sync audio here" to `ReadAlong`, and a new mark moves the page at once. "Find automatically" takes a wrong mark away. Still open: test a correction on the phone.
 
 ### Stage S4: work in the background
 
@@ -191,7 +191,8 @@ Limits for now:
 - Emulator, Android 16, a book of 56 minutes: [run 53156400285](https://github.com/AIDevance/Voice/actions/runs/53156400285).
   With the app in the background, 60 seconds of work prepared 934 seconds of sound. After "Pause" in the notification
   the number did not change in 20 seconds. After a forced crash the work continued by itself: 1996 to 2447 seconds in
-  40 seconds. Not checked on a phone.
+  40 seconds. The release build does the same: 1086 seconds of sound in 60 seconds
+  ([run 53162008868](https://github.com/AIDevance/Voice/actions/runs/53162008868)). Not checked on a phone.
 - The first emulator run stopped the app: the speech engine is in the APK for 64-bit ARM only. Now the app on another
   processor says that it cannot find the place by itself. We did not run this case after the fix.
 - 4.3, still open: the work does not look at the heat and the free memory of the phone.

@@ -50,6 +50,7 @@ The device is a Samsung Galaxy S24 FE. Every function of Voice stays, and so doe
 | W5 | Finished parts are useful before the whole book is done. |
 | W6 | Never disturb playback. |
 | W7 | Use a finished result again. Offer a new run. |
+| W8 | While a book with a text plays, hear the sound ahead also when the text is closed. Stop on pause. |
 
 Android limits long background work to 6 hours in 24 hours for each type of service. So the work is a chain of short pieces, and each piece is saved.
 

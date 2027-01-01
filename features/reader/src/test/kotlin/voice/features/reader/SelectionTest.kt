@@ -56,6 +56,17 @@ class SelectionTest {
   }
 
   @Test
+  fun thePageOpensAtTheLastPlaceBeforeTheSearchEnds() {
+    prefs.edit().clear().putString("place:book", "100:1:0:5").commit()
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", 120, false, {}, {}) }
+      }
+    }
+    compose.onNodeWithText("Last.", substring = true).assertExists()
+  }
+
+  @Test
   fun aMarkOfTheListenerReachesTheSearchAndIsKept() {
     prefs.edit().clear().commit()
     val marks = prefs.marks("book")
@@ -69,12 +80,12 @@ class SelectionTest {
     ) {
       check(it(2, 8, false))
     }
-    compose.onNodeWithText("Link here").performSemanticsAction(SemanticsActions.OnClick)
+    compose.onNodeWithText("Sync audio here").performSemanticsAction(SemanticsActions.OnClick)
     compose.waitForIdle()
     assertEquals(listOf(Cue(700, 0, 2, 8)), marks.toList())
     assertEquals(marks.toList(), prefs.marks("book").toList())
 
-    compose.onNodeWithText("Remove this link").performSemanticsAction(SemanticsActions.OnClick)
+    compose.onNodeWithText("Find automatically").performSemanticsAction(SemanticsActions.OnClick)
     compose.waitForIdle()
     assertEquals(emptyList(), marks.toList())
     assertEquals(emptyList(), prefs.marks("book").toList())

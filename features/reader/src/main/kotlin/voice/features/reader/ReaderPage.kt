@@ -31,18 +31,22 @@ internal data class Cue(val time: Long, val section: Int, val start: Int, val en
 internal fun SharedPreferences.marks(key: String): SnapshotStateList<Cue> =
   getStringSet("marks:$key", emptySet())
     .orEmpty()
-    .map { item ->
-      val fields = item.split(':')
-      Cue(fields[0].toLong(), fields[1].toInt(), fields[2].toInt(), fields[3].toInt())
-    }
+    .map { it.toCue() }
     .sortedBy { it.time }
     .toMutableStateList()
 
 private fun SharedPreferences.saveMarks(key: String, marks: List<Cue>) = edit {
   putStringSet(
     "marks:$key",
-    marks.map { "${it.time}:${it.section}:${it.start}:${it.end}" }.toSet(),
+    marks.map { it.toText() }.toSet(),
   )
+}
+
+private fun Cue.toText() = "$time:$section:$start:$end"
+
+private fun String.toCue(): Cue {
+  val fields = split(':')
+  return Cue(fields[0].toLong(), fields[1].toInt(), fields[2].toInt(), fields[3].toInt())
 }
 
 // ux: a wrong mark moves the page to another text, so the time finds the mark as well as the text.
@@ -89,9 +93,20 @@ internal fun ColumnScope.ReaderPage(
   val active =
     if (heard.isEmpty()) cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
     else heard.lastOrNull { time in it.startMs until it.endMs }?.cue()
-  var spoken by remember { mutableStateOf<Cue?>(null) }
-  LaunchedEffect(active) { if (active != null) spoken = active }
-  val shown = active ?: heard.placeInPause(time, spoken)?.cue()
+  var spoken by remember { mutableStateOf(prefs.getString("place:$key", null)?.toCue()) }
+  LaunchedEffect(active) {
+    if (active != null) {
+      spoken = active
+      prefs.edit { putString("place:$key", active.toText()) }
+    }
+  }
+  val shown =
+    active
+      ?: heard.placeInPause(time, spoken)?.cue()
+      // ux: the search takes a moment, and until then the last place is the best one.
+      ?: spoken?.takeIf {
+        heard.isEmpty() && abs(it.time - time) < NEAR_MARK_MS && it.section in book.sections.indices
+      }
   val section = book.sections[index]
   val text =
     remember(index) {

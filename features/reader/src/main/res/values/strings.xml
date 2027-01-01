@@ -12,8 +12,8 @@
   <string name="reader_play">Play</string>
   <string name="reader_pause">Pause</string>
   <string name="reader_follow">Follow audio</string>
-  <string name="reader_hint">The app is looking for this place in the book. You can also select text and link it to the audio.</string>
-  <string name="reader_hint_no_engine">This phone cannot find the place by itself. Select text and link it to the audio.</string>
+  <string name="reader_hint">The app is looking for this place in the book. You can also select the sentence that you hear and tap “Sync audio here”.</string>
+  <string name="reader_hint_no_engine">This phone cannot find the place by itself. Select the sentence that you hear and tap “Sync audio here”.</string>
   <string name="reader_model">The text can follow the voice in English books. The app listens on the phone, and nothing leaves it.</string>
   <string name="reader_model_download">Download speech model, %1$s</string>
   <string name="reader_model_progress">%1$s of %2$s</string>
@@ -25,8 +25,8 @@
   <string name="reader_prepare_waits">Prepared: %1$d%%. Waits for the charger or the battery.</string>
   <string name="reader_prepared">Prepared: %1$d%%</string>
   <string name="reader_prepare_channel">Preparing the text of a book</string>
-  <string name="reader_link">Link here</string>
-  <string name="reader_unlink">Remove this link</string>
+  <string name="reader_link">Sync audio here</string>
+  <string name="reader_unlink">Find automatically</string>
   <string name="reader_listen">Listen</string>
   <string name="reader_sections">Sections</string>
   <string name="reader_position">%1$d / %2$d</string>
