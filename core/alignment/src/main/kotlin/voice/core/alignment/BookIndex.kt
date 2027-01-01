@@ -46,10 +46,9 @@ class BookIndex(sentences: List<String>) {
       }
     }
     if (votes.isEmpty()) return null
-    val joined =
-      votes.mapValues { (bucket, vote) ->
-        vote + (votes[bucket + 1] ?: 0.0) + (votes[bucket - 1] ?: 0.0)
-      }
+    val joined = votes.mapValues { (bucket, vote) ->
+      vote + (votes[bucket + 1] ?: 0.0) + (votes[bucket - 1] ?: 0.0)
+    }
     val (best, score) = joined.maxBy { it.value }
     val second = joined.filterKeys { abs(it - best) > 10 }.values.maxOrNull() ?: 0.0
     return Place(
