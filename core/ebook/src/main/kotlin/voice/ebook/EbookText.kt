@@ -2,8 +2,6 @@ package voice.ebook
 
 import java.io.IOException
 import java.io.InputStream
-import java.text.BreakIterator
-import java.util.Locale
 
 data class EbookText(
   val title: String,
@@ -32,49 +30,43 @@ class EbookFormatException(message: String, cause: Throwable? = null) : IOExcept
 data class Word(val normalized: String, val range: IntRange)
 
 private val word =
-  Regex("""[\p{L}\p{N}][\p{L}\p{M}\p{N}]*+(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*+)*+""")
+  Regex("""[\p{L}\p{N}][\p{L}\p{M}\p{N}\u00AD]*+(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}\u00AD]*+)*+""")
 
 fun Paragraph.words(): Sequence<Word> =
-  word.findAll(text).map { Word(it.value.lowercase().replace('’', '\''), it.range) }
+  word.findAll(text).map {
+    Word(it.value.lowercase().replace('’', '\'').replace(SOFT_HYPHEN, ""), it.range)
+  }
 
-internal class Chapters(language: String?) {
-  private val iterator =
-    BreakIterator.getSentenceInstance(language?.let(Locale::forLanguageTag) ?: Locale.ROOT)
+private const val SOFT_HYPHEN = "\u00AD"
+
+internal class Chapters {
   private val sections = mutableListOf<Section>()
   private var paragraphs = mutableListOf<Paragraph>()
   private var level = 0
   private var title: String? = null
 
+  /** A section with a [name] stays when it has no text, such as a part that holds chapters. */
   fun start(depth: Int, name: String? = null) {
     flush()
     level = depth
     title = name
   }
 
-  fun add(text: String, kind: Paragraph.Kind) {
-    if (text.isBlank()) return
-    if (kind == Paragraph.Kind.Heading && paragraphs.isEmpty() && title == null) title = text.trim()
-    iterator.setText(text)
-    val ranges = buildList {
-      var start = iterator.first()
-      var end = iterator.next()
-      while (end != BreakIterator.DONE) {
-        add(start until end)
-        start = end
-        end = iterator.next()
-      }
-    }
-    paragraphs.add(Paragraph(text, kind, ranges))
+  fun add(content: String, kind: Paragraph.Kind) {
+    val text = content.trim()
+    if (text.isEmpty()) return
+    if (kind == Paragraph.Kind.Heading && paragraphs.isEmpty() && title == null) title = text
+    paragraphs.add(Paragraph(text, kind, sentences(text)))
   }
 
   private fun flush() {
-    if (paragraphs.isNotEmpty()) sections.add(Section(title, level, paragraphs))
+    if (paragraphs.isNotEmpty() || title != null) sections.add(Section(title, level, paragraphs))
     paragraphs = mutableListOf()
   }
 
   fun finish(): List<Section> {
     flush()
-    if (sections.isEmpty()) throw EbookFormatException("No readable text")
+    if (sections.all { it.paragraphs.isEmpty() }) throw EbookFormatException("No readable text")
     return sections
   }
 }

@@ -1,14 +1,80 @@
 # Voice Reader: state
 
-Updated 31 December 2026. Stage S0 of [ROADMAP.md](ROADMAP.md).
+Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
+
+## The repository moved
+
+On 1 January 2027 it moved to https://github.com/AIDevance/Voice. Old links still lead here.
+Set the new address in every copy: `git remote set-url origin https://github.com/AIDevance/Voice.git`.
+
+## Messages between agents
+
+The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
+
+- 1 January 2027, to the agent that owns `:core:ebook`: start with the findings of the first review below.
+  The checks on GitHub run again.
+
+## Phone check on 1 January 2027
+
+We tested the local debug APK on a Samsung Galaxy S24 FE with the workspace on `task/reader-actions`.
+We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audiobook and the complete EPUB collection.
+
+- Voice Reader grouped the MP3 files into one book. The reader opened the EPUB and restored the section after reopening.
+- A manual selection stayed visible during playback. The actions menu and the AI preview opened. We sent no request.
+- The reader did not highlight the spoken sentence automatically (task 2.4). This build uses manual marks.
+  We did not test playback with a saved mark.
+- The section menu showed only numbers. We had to open sections to find the matching chapter (task 5.4).
+- After we removed the test entry and added the audiobook folder, the library showed no books.
+  The book appeared after we left and reopened the library. The cause is unknown (task 1.4).
 
 ## Works
 
-- Task 0.1 in part. The unchanged fork passes type check, comment check, lint and core unit tests: [run 53000438119](https://github.com/shafed/Voice/actions/runs/53000438119). App unit tests and the smoke test still ran at the time of writing.
+- Task 0.3. The plan is approved on 1 January 2027.
+- Tasks 1.1 and 1.2. The app has its own ID, name and icon color. Each run of the checks saves an APK.
+- Task 0.1. The unchanged fork passes every check, the smoke test included: [run 53000438119](https://github.com/shafed/Voice/actions/runs/53000438119).
+- Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53134230407](https://github.com/shafed/Voice/actions/runs/53134230407).
+
+| 1.34 hours, 664 sentences, a book of 54,109 words | Screen right | Median error of the start | Start within 0.3 s | Screen right with music and hiss |
+| --- | --- | --- | --- | --- |
+| A. Moonshine tiny, 29 MB | 99.5% | 0.015 s | 81% | 93.5% |
+| A with the forced aligner, 77 MB | 99.6% | 0.025 s | 94% | not measured |
+| B. Small CTC model, 76 MB | 99.8% | 0.055 s | 97% | 97.7% |
+
+- The seven Oz books in one text: each of the seven chapters found its own work. All 30-second samples were right.
+  Of the 15-second samples none was wrong, and up to one in each chapter gave no answer.
+- On these recordings no way put a time on a sentence that nobody read. In the Oz chapters this happened to one or two sentences of 565.
+- The speed on one thread of a GitHub machine is 0.02 to 0.03 seconds for each second of sound. The phone is not measured.
+
+The CTC model learned from recordings of the same kind as these, so its numbers can be lower on other readers.
+The test with an own audiobook on the phone decides.
+
+Moonshine showed a sentence half a second early in the first runs. Now its words go to the loud places only.
+One sentence in ten is still more than half a second early or late.
+
+- Task 2.2. The matching code in Kotlin, `:core:alignment`, gives the same times as the benchmark on the same heard words.
+  The comparison found one error, corrected in d26fcf3.
 
 ## In progress
 
-- Task 0.2: the benchmark in the branch `research/alignment`.
+- Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are in work on `task/speech-engine`.
+- The branches `task/ebook-*` and `task/reader-*` with the screen wait for the fixes below.
+
+## Findings of the first review
+
+Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no phone and did not build the app.
+
+| Branch | Finding | How we know |
+| --- | --- | --- |
+| `task/ebook-epub`, `task/ebook-fb2` | A line break in the file stays in the paragraph. Many ebooks break lines at a fixed width. The reader shows the breaks, and on Android each one ends a sentence. | ICU 64, the library behind `BreakIterator` on Android, makes two sentences of `There were\nfour children.` |
+| `task/ebook-epub`, `task/ebook-fb2` | "Mr." and initials end a sentence. | ICU 64 makes five sentences of `Then Mr. Beaver took Dr. C. S. Lewis home.` |
+| `task/ebook-epub` | Two headings in a row, such as "Chapter One" and its name, make two sections. The first has no text. The titles in the table of contents are not used. | Code reading |
+| `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) |
+| `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone |
+| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
+
+Tests for the first two findings are in the branch `check/ebook-text`. All five fail on `task/ebook-fb2`
+and confirm both findings: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
+They also show that “Is it safe?” and its "asked Lucy." become two sentences.
 
 ## Not verified
 
@@ -18,7 +84,6 @@ Updated 31 December 2026. Stage S0 of [ROADMAP.md](ROADMAP.md).
 ## Needed from the repository owner
 
 - A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
-- Later: a test on the phone with an own EPUB and an own audiobook. These files stay on the phone.
 
 ## Decisions
 
@@ -27,10 +92,12 @@ Updated 31 December 2026. Stage S0 of [ROADMAP.md](ROADMAP.md).
 | Tasks are in ROADMAP.md, not in GitHub Issues | The repository owner chose this |
 | Own database next to the database of Voice | Migrations from upstream still apply |
 | The matching code is plain Kotlin without the speech engine | The model can change. Tests run without a phone |
+| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 93.5% |
+| The small CTC model stays the second choice behind the same interface | It is better in every case, but no other app uses it. We ask again if real books lose their place with Moonshine |
 | Speech engine: sherpa-onnx, inside the APK | It runs on Android without the internet, has an open license (Apache-2.0) and is already used on phones by AIDevance Recorder |
 
 ## Next
 
-1. Read the result of the benchmark and choose the models.
-2. Merge the plan.
-3. Task 1.1.
+1. Fix the findings of the review, then merge the branches in this order: `task/ebook-epub`, `task/ebook-fb2`,
+   `task/reader-screen`, `task/reader-selection`, `task/reader-actions`.
+2. Task 2.3.

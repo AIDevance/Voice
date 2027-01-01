@@ -1,6 +1,5 @@
 package voice.ebook
 
-import java.net.URI
 import voice.ebook.Paragraph.Kind
 
 internal fun readEpub(archive: Archive): EbookText {
@@ -10,8 +9,7 @@ internal fun readEpub(archive: Archive): EbookText {
       ?: throw EbookFormatException("Missing package path")
   val opf = archive.xml(path)
   val metadata = opf.required("metadata")
-  val language = metadata.child("language")?.value()?.trim()
-  val chapters = Chapters(language)
+  val chapters = Chapters()
   val items = opf.required("manifest").elements.associateBy { it["id"] }
   val encrypted =
     if (archive.contains("META-INF/encryption.xml")) {
@@ -23,27 +21,34 @@ internal fun readEpub(archive: Archive): EbookText {
         }
         .also { if (it.isEmpty()) throw EbookFormatException("Invalid encryption descriptor") }
     } else emptyList()
-  val base = URI(null, null, "/$path", null)
+  val contents = readContents(archive, path, opf)
   for (ref in opf.required("spine").elements) {
     if (ref.name != "itemref" || ref["linear"] == "no") continue
     val item = items[ref["idref"]] ?: throw EbookFormatException("Missing spine item")
     if ("nav" in item["properties"].orEmpty().split(Regex("\\s+"))) continue
     val href = item["href"] ?: throw EbookFormatException("Missing chapter path")
-    val uri = base.resolve(href)
-    val chapter = uri.path?.removePrefix("/") ?: throw EbookFormatException("Invalid chapter path")
+    val uri = link(path, href)
+    val chapter = uri.file ?: throw EbookFormatException("Invalid chapter path")
     if (
       uri.isAbsolute || uri.authority != null || ".." in chapter.split('/') || chapter in encrypted
     ) {
       throw EbookFormatException("Invalid or locked chapter")
     }
-    chapters.start(0)
     val body = archive.xml(chapter).required("body")
-    readBlocks(body, chapters, -1, Kind.Text)
+    if (contents.isEmpty()) {
+      chapters.start(0)
+      EpubBody(chapters, null).read(body, -1, Kind.Text)
+    } else {
+      val ids = body.visible().mapNotNull { it["id"] }.toSet()
+      val (inside, top) = contents[chapter].orEmpty().partition { it.id in ids }
+      for (entry in top) chapters.start(entry.level, entry.title)
+      EpubBody(chapters, inside.groupByTo(mutableMapOf()) { it.id }).read(body, 0, Kind.Text)
+    }
   }
   return EbookText(
-    metadata.child("title")?.value()?.trim().orEmpty(),
-    metadata.elements.filter { it.name == "creator" }.map { it.value().trim() },
-    language,
+    metadata.child("title")?.value().orEmpty(),
+    metadata.elements.filter { it.name == "creator" }.map { it.value() },
+    metadata.child("language")?.value(),
     chapters.finish(),
   )
 }
@@ -82,9 +87,17 @@ private val blocks =
     "figure",
     "figcaption",
     "table",
+    "caption",
+    "thead",
     "tbody",
+    "tfoot",
     "tr",
+    "th",
     "td",
+    "dl",
+    "dt",
+    "dd",
+    "hr",
   )
 
 private fun Xml.skip() =
@@ -93,40 +106,69 @@ private fun Xml.skip() =
     this["aria-hidden"] == "true" ||
     listOfNotNull(this["type"], this["role"]).any { it.split(Regex("\\s+")).any(roles::contains) }
 
-private fun readBlocks(parent: Xml, chapters: Chapters, depth: Int, kind: Kind) {
-  val text = StringBuilder()
-  fun flush() {
-    chapters.add(text.toString(), kind)
-    text.clear()
+private fun Xml.visible(): Sequence<Xml> =
+  elements.asSequence().filterNot(Xml::skip).flatMap { sequenceOf(it) + it.visible() }
+
+private val aroundBreak = Regex(" *\n *")
+private val spaces = Regex(" {2,}")
+
+/** [marks] are the places where the table of contents starts a section. Without it, headings do. */
+private class EpubBody(
+  private val chapters: Chapters,
+  private val marks: MutableMap<String?, MutableList<Entry>>?,
+) {
+  private fun start(depth: Int) {
+    if (marks == null) chapters.start(depth)
   }
-  fun visit(node: Xml) {
-    for (part in node.content) {
-      when {
-        part is String -> text.append(part)
-        part !is Xml || part.skip() -> continue
-        part.name == "br" -> text.append('\n')
-        part.name in headings -> {
-          flush()
-          chapters.start(maxOf(depth, part.name.last().digitToInt() - 1))
-          readBlocks(part, chapters, depth, Kind.Heading)
+
+  private fun entriesAt(node: Xml): List<Entry> {
+    if (marks.isNullOrEmpty()) return emptyList()
+    val whole = node.name == "p" || node.name in headings
+    val nodes = sequenceOf(node) + if (whole) node.visible() else emptySequence()
+    return nodes.mapNotNull { marks.remove(it["id"]) }.flatten().toList()
+  }
+
+  fun read(parent: Xml, depth: Int, kind: Kind, pre: Boolean = false) {
+    val text = StringBuilder()
+    fun flush() {
+      chapters.add(
+        if (pre) text.toString() else text.replace(aroundBreak, "\n").replace(spaces, " "),
+        kind,
+      )
+      text.clear()
+    }
+    fun visit(node: Xml) {
+      for (part in node.content) {
+        if (part is String) text.append(if (pre) part else part.flow())
+        if (part !is Xml || part.skip()) continue
+        val entries = entriesAt(part)
+        if (entries.isNotEmpty()) flush()
+        for (entry in entries) chapters.start(entry.level, entry.title)
+        when (part.name) {
+          "br" -> text.append('\n')
+          in headings -> {
+            flush()
+            start(maxOf(depth, part.name.last().digitToInt() - 1))
+            read(part, depth, Kind.Heading)
+          }
+          in blocks -> {
+            flush()
+            val section = part.name == "section" || part.name == "article"
+            if (section) start(depth + 1)
+            val childKind =
+              when {
+                part.name == "blockquote" -> Kind.Quote
+                part.name == "pre" || part["type"] == "z3998:verse" -> Kind.Verse
+                else -> kind
+              }
+            read(part, if (section) depth + 1 else depth, childKind, pre || part.name == "pre")
+            if (section) start(maxOf(0, depth))
+          }
+          else -> visit(part)
         }
-        part.name in blocks -> {
-          flush()
-          val section = part.name == "section" || part.name == "article"
-          if (section) chapters.start(depth + 1)
-          val childKind =
-            when {
-              part.name == "blockquote" -> Kind.Quote
-              part.name == "pre" || part["type"] == "z3998:verse" -> Kind.Verse
-              else -> kind
-            }
-          readBlocks(part, chapters, if (section) depth + 1 else depth, childKind)
-          if (section) chapters.start(maxOf(0, depth))
-        }
-        else -> visit(part)
       }
     }
+    visit(parent)
+    flush()
   }
-  visit(parent)
-  flush()
 }

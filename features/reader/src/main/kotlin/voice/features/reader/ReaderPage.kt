@@ -50,7 +50,10 @@ internal fun ColumnScope.ReaderPage(
   }
   val active = cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
   val section = book.sections[index]
-  val text = remember(index) { section.paragraphs.joinToString("\n\n") { it.text } }
+  val text =
+    remember(index) {
+      section.paragraphs.joinToString("\n\n") { it.text }.ifEmpty { section.title.orEmpty() }
+    }
   val field = remember(index) { TextFieldState(text, TextRange.Zero) }
   val selection = field.selection
   LaunchedEffect(selection) { if (!selection.collapsed) follow = false }
@@ -155,6 +158,18 @@ internal fun ColumnScope.ReaderPage(
       style = MaterialTheme.typography.labelMedium,
     )
   }
+  if (menu) {
+    SectionSheet(
+      book.sections,
+      index,
+      {
+        menu = false
+        change(it)
+      },
+    ) {
+      menu = false
+    }
+  }
   Row(
     Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
@@ -166,21 +181,8 @@ internal fun ColumnScope.ReaderPage(
       { change(index - 1) },
       index > 0,
     )
-    Box {
-      TextButton(onClick = { menu = true }) {
-        Text(stringResource(R.string.reader_position, index + 1, book.sections.size))
-      }
-      DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-        book.sections.forEachIndexed { i, s ->
-          DropdownMenuItem(
-            text = { Text(s.title ?: (i + 1).toString()) },
-            onClick = {
-              menu = false
-              change(i)
-            },
-          )
-        }
-      }
+    TextButton(onClick = { menu = true }) {
+      Text(stringResource(R.string.reader_position, index + 1, book.sections.size))
     }
     FilledIconButton(onClick = toggle) {
       Icon(

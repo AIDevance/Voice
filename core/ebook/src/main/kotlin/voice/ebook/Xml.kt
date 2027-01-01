@@ -15,10 +15,17 @@ internal class Xml(val name: String, private val attributes: Map<String, String>
 
   fun required(tag: String) = child(tag) ?: throw EbookFormatException("Missing $tag")
 
-  fun value(): String = buildString {
-    for (part in content) append(if (part is Xml) part.value() else part)
+  fun value(): String = buildString { appendText(this@Xml) }.flow().trim()
+
+  private fun StringBuilder.appendText(node: Xml) {
+    for (part in node.content) if (part is Xml) appendText(part) else append(part)
   }
 }
+
+private val space = Regex("[ \t\r\n\u000C]+")
+
+/** A file breaks its lines at any place. This is the white space that a browser shows. */
+internal fun String.flow() = replace(space, " ")
 
 internal fun parseXml(input: InputStream): Xml {
   val parser = XmlPullParserFactory.newInstance().newPullParser()

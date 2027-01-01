@@ -103,7 +103,7 @@ class EbookTest {
     val (first, part, last) = book.sections
     assertEquals(2, first.paragraphs.size)
     val paragraph = first.paragraphs.last()
-    val source = "  Hi, 🌍! Don’t  STOP. Café & 42. "
+    val source = "Hi, 🌍! Don’t STOP. Café & 42."
     assertEquals(source, paragraph.text)
     assertEquals(3, paragraph.sentences.size)
     assertEquals(source, paragraph.sentences.joinToString("") { source.substring(it) })
@@ -116,6 +116,71 @@ class EbookTest {
     assertEquals(Paragraph.Kind.Quote, part.paragraphs.last().kind)
     assertEquals("A\nB", part.paragraphs.last().text)
     assertEquals(listOf("Last", "End."), last.paragraphs.map { it.text })
+  }
+
+  @Test
+  fun takesTheSectionsFromTheTableOfContents() {
+    val body =
+      """
+      <h1>The Long Way</h1><h2 class="number">Chapter <a id="one"/>One</h2><h2>A Door</h2><p>It opened.</p>
+      <section id="two"><h2>Chapter Two</h2><h2>A Lamp</h2><p>It was lit.</p></section>
+      """
+    val contents =
+      """
+      <html xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="landmarks"><ol>
+      <li><a href="last.xhtml">Start</a></li></ol></nav><nav epub:type="toc"><ol>
+      <li><a href="text/first part.xhtml">The Long
+      Way</a><ol><li><a href="text/first%20part.xhtml#one">A Door</a></li>
+      <li><a href="text/first%20part.xhtml#two">A Lamp</a></li></ol></li>
+      <li><a href="last.xhtml#missing">Last</a></li></ol></nav></body></html>
+      """
+    val sections = reader.read(epub(body, contents = contents).inputStream()).sections
+    assertEquals(
+      listOf(0 to "The Long Way", 1 to "A Door", 1 to "A Lamp", 0 to "Last"),
+      sections.map { it.level to it.title },
+    )
+    assertEquals(
+      listOf("Chapter Two", "A Lamp", "It was lit."),
+      sections[2].paragraphs.map { it.text },
+    )
+  }
+
+  @Test
+  fun keepsAPartThatHasOnlyChapters() {
+    val contents =
+      """
+      <ncx><navMap><navPoint><navLabel><text>Part One</text></navLabel><content src="last.xhtml"/>
+      <navPoint><navLabel><text>Last</text></navLabel><content src="last.xhtml#x"/></navPoint>
+      </navPoint></navMap></ncx>
+      """
+    val sections = reader.read(epub(contents = contents).inputStream()).sections
+    assertEquals(listOf("First", "Part One", "Last"), sections.map { it.title })
+    assertEquals(listOf(0, 0, 1), sections.map { it.level })
+    assertEquals(0, sections[1].paragraphs.size)
+  }
+
+  @Test
+  fun joinsTheLinesOfAFictionBookTitle() {
+    val title = "<title><p>Chapter One</p><empty-line/><p>A Door</p></title>"
+    val xml = "<FictionBook><body><section>$title<p>It opened.</p></section></body></FictionBook>"
+    val section = reader.read(xml.byteInputStream()).sections.single()
+    assertEquals("Chapter One · A Door", section.title)
+    assertEquals(listOf("Chapter One", "A Door", "It opened."), section.paragraphs.map { it.text })
+  }
+
+  @Test
+  fun aLineBreakInTheFileIsASpaceButNotInPreformattedText() {
+    val body = "<p>There were\n      four <i> children</i>. <br/>\nYes.</p><pre>a  b\n c</pre>"
+    val texts =
+      reader.read(epub(body).inputStream()).sections.first().paragraphs.map { it.text }
+    assertEquals(listOf("There were four children.\nYes.", "a  b\n c"), texts)
+  }
+
+  @Test
+  fun aSoftHyphenIsNotAPartOfAWord() {
+    val text = "won\u00ADder"
+    val words = Paragraph(text, Paragraph.Kind.Text, emptyList()).words().toList()
+    assertEquals(listOf(Word("wonder", text.indices)), words)
   }
 
   @Test
@@ -141,6 +206,7 @@ class EbookTest {
     """,
     path: String = "text/first%20part.xhtml#start",
     locked: Boolean = false,
+    contents: String? = null,
   ): ByteArray {
     val files =
       mutableListOf(
@@ -163,6 +229,7 @@ class EbookTest {
         "Book/text/first part.xhtml" to
           """<!DOCTYPE html><html xmlns:epub="http://www.idpf.org/2007/ops"><body>$body</body></html>""",
       )
+    if (contents != null) files.add("Book/toc.xhtml" to contents)
     if (locked) files.add("META-INF/encryption.xml" to "<encryption/>")
     return zip(*files.toTypedArray())
   }
