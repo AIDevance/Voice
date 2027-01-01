@@ -1,5 +1,6 @@
 package voice.core.alignment
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -13,9 +14,19 @@ data class SentenceTime(
   val confidence: Float,
 )
 
-fun BookIndex.sentenceTimes(heard: List<HeardWord>): List<SentenceTime> {
+data class KnownPlace(val timeMs: Long, val sentence: Int)
+
+fun BookIndex.sentenceTimes(
+  heard: List<HeardWord>,
+  known: List<KnownPlace> = emptyList(),
+): List<SentenceTime> {
   val spoken = heard.flatMap { word -> spokenWords(word.text).map { word.copy(text = it.text) } }
-  val matches = follow(spoken.map { it.text })
+  val matches =
+    follow(
+      heard = spoken.map { it.text },
+      anchors = anchors(spoken, known),
+      expected = { expectedWord(spoken[it].startMs, known) },
+    )
   val times = matches.associate { it.word to spoken[it.heard] }
   val found =
     times.keys
@@ -29,6 +40,22 @@ fun BookIndex.sentenceTimes(heard: List<HeardWord>): List<SentenceTime> {
     time.copy(hideMs = min(time.hideMs, max(time.startMs, min(next, other))))
   }
 }
+
+private fun BookIndex.anchors(spoken: List<HeardWord>, known: List<KnownPlace>): Map<Int, Int> =
+  known
+    .filter { place -> spoken.any { abs(it.startMs - place.timeMs) < HAND_MS } }
+    .associate { place ->
+      spoken.indexOfFirst { it.startMs > place.timeMs - HAND_MS } to firstWords[place.sentence]
+    }
+
+private fun BookIndex.expectedWord(timeMs: Long, known: List<KnownPlace>): Int? =
+  known
+    .minByOrNull { abs(it.timeMs - timeMs) }
+    ?.let { firstWords[it.sentence] + ((timeMs - it.timeMs) / WORD_MS).toInt() }
+
+// product: a person needs some seconds to find the sentence and to tap.
+private const val HAND_MS = 10_000L
+private const val WORD_MS = 400L
 
 private fun BookIndex.sentenceTime(
   sentence: Int,

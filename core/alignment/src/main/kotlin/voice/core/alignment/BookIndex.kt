@@ -36,7 +36,7 @@ class BookIndex(sentences: List<String>) {
     return low - 1
   }
 
-  internal fun find(heard: List<String>): Place? {
+  internal fun find(heard: List<String>, expected: Int? = null): Place? {
     val sequence = IntArray(heard.size) { ids[heard[it]] ?: -1 }
     val votes = LinkedHashMap<Int, Double>()
     for (start in 0..heard.size - PHRASE) {
@@ -49,8 +49,15 @@ class BookIndex(sentences: List<String>) {
     val joined = votes.mapValues { (bucket, vote) ->
       vote + (votes[bucket + 1] ?: 0.0) + (votes[bucket - 1] ?: 0.0)
     }
-    val (best, score) = joined.maxBy { it.value }
-    val second = joined.filterKeys { abs(it - best) > 10 }.values.maxOrNull() ?: 0.0
+    val highest = joined.values.max()
+    // product: a place set by hand tells which copy of the same text the voice reads.
+    val equal = if (expected == null) emptySet() else joined.filterValues { it >= 0.8 * highest }.keys
+    val best =
+      if (expected == null) joined.maxBy { it.value }.key
+      else equal.minBy { abs(it * BUCKET - expected) }
+    val score = joined.getValue(best)
+    val second =
+      joined.filterKeys { abs(it - best) > 10 && it !in equal }.values.maxOrNull() ?: 0.0
     return Place(
       word = best * BUCKET,
       share = score / (heard.size - PHRASE + 1),

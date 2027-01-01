@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
@@ -35,6 +36,7 @@ internal constructor(
     chapters: List<Chapter>,
     ebook: EbookText,
     time: StateFlow<Long>,
+    marks: Flow<List<Mark>> = flowOf(emptyList()),
   ): Flow<List<ShownSentence>> = channelFlow {
     val recordings = chapters.recordings()
     val book = BookSentences(ebook)
@@ -47,14 +49,15 @@ internal constructor(
           .sortedBy { it.fromMs },
       )
     launch { openRecognizer()?.use { hear(recordings, heard, time, it) } }
-    combine(heard, time.map { it / STEP_MS * STEP_MS }.distinctUntilChanged()) { sounds, now ->
+    val words =
+      combine(heard, time.map { it / STEP_MS * STEP_MS }.distinctUntilChanged()) { sounds, now ->
         sounds
           .filter { it.toMs > now - AROUND_MS && it.fromMs < now + AROUND_MS }
           .flatMap { it.words }
       }
-      .distinctUntilChanged()
-      .conflate()
-      .collect { send(book.find(it)) }
+    combine(words.distinctUntilChanged(), marks, ::Pair).conflate().collect { (around, known) ->
+      send(book.find(around, known))
+    }
   }
     .flowOn(Dispatchers.Default)
 

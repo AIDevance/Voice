@@ -3,11 +3,13 @@ package voice.core.reader
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -69,6 +71,19 @@ class ReadAlongTest {
       )
 
     assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + 100, broken))
+  }
+
+  @Test
+  fun `a mark tells which copy of the text the voice reads`() = runBlocking {
+    val twice = numbers.copy(sections = numbers.sections + numbers.sections)
+    val copy = numbers.sections.size
+    time.value = 10 * SENTENCE_MS + 100
+
+    val shown =
+      readAlong()
+        .sentences(chapters, twice, time, flowOf(listOf(Mark(5 * SENTENCE_MS, copy, 300))))
+        .first { shown -> shown.any { it.covers(time.value) } }
+    assertTrue(shown.all { it.section >= copy })
   }
 
   private fun shownAt(timeMs: Long, readAlong: ReadAlong = readAlong()): String = runBlocking {

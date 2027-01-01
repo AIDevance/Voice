@@ -10,15 +10,22 @@ internal data class WordMatch(val heard: Int, val word: Int)
 private const val SKIP = 60
 private const val DIFFERENT = -100
 
-internal fun BookIndex.follow(heard: List<String>): List<WordMatch> {
+internal fun BookIndex.follow(
+  heard: List<String>,
+  anchors: Map<Int, Int> = emptyMap(),
+  expected: (Int) -> Int? = { null },
+): List<WordMatch> {
   val result = mutableListOf<WordMatch>()
   var place: Int? = null
   var start = 0
   while (start < heard.size) {
-    val block = heard.subList(start, min(start + BLOCK, heard.size))
+    val anchor = anchors[start]
+    if (anchor != null) place = anchor
+    val end = anchors.keys.filter { it > start }.minOrNull() ?: heard.size
+    val block = heard.subList(start, min(start + BLOCK, end))
     var found = place?.let { match(block, it - 60, it + 2 * BLOCK + 120) }.orEmpty()
-    if (found.size < 0.45 * block.size) {
-      val elsewhere = find(heard.subList(start, min(start + 200, heard.size)))
+    if (anchor == null && found.size < 0.45 * block.size) {
+      val elsewhere = find(heard.subList(start, min(start + 200, end)), expected(start))
       if (elsewhere?.certain == true) {
         val other = match(block, elsewhere.word - 80, elsewhere.word + 2 * BLOCK + 160)
         if (other.size > found.size) found = other
@@ -30,7 +37,7 @@ internal fun BookIndex.follow(heard: List<String>): List<WordMatch> {
       start += found.last().heard + 1
     } else {
       place = null
-      start += BLOCK
+      start += block.size
     }
   }
   return result.withoutStrayMatches()

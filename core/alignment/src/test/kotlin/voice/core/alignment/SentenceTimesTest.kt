@@ -61,6 +61,42 @@ class SentenceTimesTest {
   }
 
   @Test
+  fun aPlaceSetByHandDecidesBetweenTwoEqualWorks() {
+    val work = works.first()
+    val second = 2 * work.size
+    val book = BookIndex(work + works[1] + work)
+    val reading = read(20..150, work)
+    assertEquals(emptyList(), book.sentenceTimes(reading.heard))
+
+    val known = KnownPlace(reading.starts.getValue(60) + 2000, second + 60)
+    val times = book.sentenceTimes(reading.heard, listOf(known))
+    assertEquals(emptySet(), times.map { it.sentence - second }.toSet() - reading.all)
+    assertTrue(times.size >= 0.97 * reading.all.size, "${times.size} of ${reading.all.size}")
+
+    val later = reading.heard.filter { it.startMs > reading.starts.getValue(110) }
+    assertTrue(book.sentenceTimes(later, listOf(known)).all { it.sentence >= second + 109 })
+    assertTrue(book.sentenceTimes(later, listOf(known)).size >= 38)
+  }
+
+  @Test
+  fun aPlaceSetByHandIsStrongerThanTheSearch() {
+    val work = works.first()
+    val edition =
+      work.map { text ->
+        text.split(' ').joinToString(" ") { if (random.nextDouble() < 0.25) word() else it }
+      }
+    val book = BookIndex(work + edition)
+    val reading = read(20..100, work)
+    assertTrue(book.sentenceTimes(reading.heard).all { it.sentence < work.size })
+
+    val known = KnownPlace(reading.starts.getValue(50), work.size + 50)
+    val after =
+      book.sentenceTimes(reading.heard, listOf(known)).filter { it.startMs >= known.timeMs }
+    assertTrue(after.size > 35, "${after.size}")
+    assertTrue(after.all { it.sentence >= work.size + 49 })
+  }
+
+  @Test
   fun shortFormsAndNumbersMatchTheirSpokenWords() {
     val book = BookIndex(listOf("Mr. Beaver didn’t see 42 fish in the café."))
     val heard =
