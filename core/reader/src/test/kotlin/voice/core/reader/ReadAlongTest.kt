@@ -7,9 +7,12 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -84,6 +87,48 @@ class ReadAlongTest {
         .sentences(chapters, twice, time, flowOf(listOf(Mark(5 * SENTENCE_MS, copy, 300))))
         .first { shown -> shown.any { it.covers(time.value) } }
     assertTrue(shown.all { it.section >= copy })
+  }
+
+  @Test
+  fun `prepares the book from the current place, then its beginning`() = runBlocking {
+    time.value = 90 * SENTENCE_MS
+
+    assertEquals(1f, readAlong().prepare(chapters, time).last())
+    assertEquals(listOf("two", "one", "two"), read)
+    assertEquals(sentence(3), shownAt(3 * SENTENCE_MS + 100, readAlong(recognizer = null)))
+  }
+
+  @Test
+  fun `a stop in the middle loses at most one piece`() = runBlocking {
+    val heard = mutableListOf<Float>()
+    val counting = recognizer { heard += it }
+
+    val _ = readAlong(counting).prepare(chapters, time).first { it > 0.3f }
+    val _ = readAlong(counting).prepare(chapters, time).last()
+    assertEquals(2 * SENTENCES_IN_FILE, heard.toSet().size)
+    assertTrue(heard.size <= 2 * SENTENCES_IN_FILE + 1, "${heard.size}")
+  }
+
+  @Test
+  fun `the page and the preparation share one recognizer`() = runBlocking {
+    var open = 0
+    var most = 0
+    val readAlong =
+      ReadAlong(HeardFiles(folder.root), ::sound) {
+        most = maxOf(most, ++open)
+        recognizer(close = { open-- }) {}
+      }
+    val other = chapters.take(1)
+    val preparation = launch { readAlong.prepare(chapters, MutableStateFlow(0L)).collect() }
+
+    time.value = 20 * SENTENCE_MS + 100
+    val _ =
+      readAlong.sentences(other, numbers, time).first { shown ->
+        shown.any { it.covers(time.value) }
+      }
+    assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + 100, readAlong))
+    preparation.join()
+    assertEquals(1, most)
   }
 
   private fun shownAt(timeMs: Long, readAlong: ReadAlong = readAlong()): String = runBlocking {
@@ -162,9 +207,12 @@ private val numbers =
 private fun sentence(number: Int) =
   "After ${number * 37 + 1000} days the traveller number $number came home."
 
-private val reader =
+private val reader = recognizer {}
+
+private fun recognizer(close: () -> Unit = {}, hear: (Float) -> Unit) =
   object : SpeechRecognizer {
     override suspend fun recognize(samples: FloatArray, startMs: Long): List<HeardWord> {
+      hear(samples[0])
       val words = sentence(samples[0].toInt()).removeSuffix(".").split(' ')
       val length = 2500L / words.size
       return words.mapIndexed { index, word ->
@@ -172,5 +220,5 @@ private val reader =
       }
     }
 
-    override fun close() = Unit
+    override fun close() = close.invoke()
   }

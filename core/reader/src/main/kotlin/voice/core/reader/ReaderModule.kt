@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 import voice.core.data.toUri
 import voice.core.speech.SoundReader
@@ -15,6 +16,7 @@ import voice.core.speech.openSpeechRecognizer
 @ContributesTo(AppScope::class)
 object ReaderModule {
 
+  @SingleIn(AppScope::class)
   @Provides
   fun readAlong(context: Context, sound: SoundReader, model: SpeechModelDownloader): ReadAlong =
     ReadAlong(
