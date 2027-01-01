@@ -7,6 +7,9 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
 
 class SoundTest {
 
@@ -41,6 +44,20 @@ class SoundTest {
   fun silenceHasNoPieces() {
     assertEquals(emptyList(), cutAtPauses(silence(5000)))
     assertEquals(emptyList(), cutAtPauses(FloatArray(10)))
+  }
+
+  @Test
+  fun aLongRecordingIsCutPartByPart() = runBlocking {
+    val parts = flow {
+      repeat(45) { emit(Sound(startMs = 5_000 + it * 4_000L, voice(3_000) + silence(1_000))) }
+    }
+    val pieces = parts.cutAtPauses().toList()
+    assertEquals(45, pieces.size)
+    pieces.forEachIndexed { index, piece ->
+      val voiceMs = piece.startMs + loudness(piece.samples).indexOfFirst { it > -30 } * STEP_MS
+      assertTrue(abs(voiceMs - (5_000 + index * 4_000)) <= STEP_MS, "$index: $voiceMs")
+      assertTrue(abs(piece.samples.size / SAMPLES_PER_MS - 4_000) <= 1_000)
+    }
   }
 
   @Test
