@@ -55,7 +55,8 @@ internal fun SectionSheet(
             .padding(start = (24 + 16 * section.level.coerceAtMost(4)).dp, end = 24.dp),
           style = MaterialTheme.typography.bodyLarge,
           color =
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurface,
         )
       }
     }
