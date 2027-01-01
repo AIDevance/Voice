@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -25,6 +26,16 @@ import voice.core.ui.bookText
 import voice.ebook.EbookText
 
 internal data class Cue(val time: Long, val section: Int, val start: Int, val end: Int)
+
+internal fun SharedPreferences.marks(key: String): SnapshotStateList<Cue> =
+  getStringSet("marks:$key", emptySet())
+    .orEmpty()
+    .map { item ->
+      val fields = item.split(':')
+      Cue(fields[0].toLong(), fields[1].toInt(), fields[2].toInt(), fields[3].toInt())
+    }
+    .sortedBy { it.time }
+    .toMutableStateList()
 
 private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last + 1)
 
@@ -50,6 +61,7 @@ internal fun ColumnScope.ReaderPage(
   listen: (Long) -> Unit,
   heard: List<ShownSentence> = emptyList(),
   download: ModelDownloadState? = null,
+  cues: SnapshotStateList<Cue> = remember { prefs.marks(key) },
 ) {
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {
@@ -57,16 +69,7 @@ internal fun ColumnScope.ReaderPage(
   }
   var menu by remember { mutableStateOf(false) }
   var follow by remember { mutableStateOf(true) }
-  val cues = remember {
-    mutableStateListOf<Cue>().apply {
-      for (item in prefs.getStringSet("marks:$key", emptySet()).orEmpty()) {
-        val fields = item.split(':')
-        add(Cue(fields[0].toLong(), fields[1].toInt(), fields[2].toInt(), fields[3].toInt()))
-      }
-      sortBy { it.time }
-    }
-  }
-  // product: a place from the sound is exact, so marks made by hand help only without it.
+  // product: a place from the sound is exact, so the page shows a mark itself only without it.
   val active =
     if (heard.isEmpty()) cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
     else heard.lastOrNull { time in it.startMs until it.endMs }?.cue()

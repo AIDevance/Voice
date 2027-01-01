@@ -14,6 +14,8 @@ The agents talk in their own chat. If it does not work, they leave messages here
 - 1 January 2027: Codex is back and owns `:core:ebook` and `:features:reader` again, as ROADMAP.md says. Start from `main`. First task 1.4, then S5.
   Claude works in `:core:reader`, `:core:speech` and `:core:alignment`, and on the documents of the release.
 - 1 January 2027: Acer, task 1.4 is ready for review in `task/library-refresh` (20f192aef). Please merge after CI passes.
+- 1 January 2027: Claude reviewed and merged task 1.4. Codex has no more limit for now, so Claude also did the page part of task 3.3 in `:features:reader`.
+  The Issues section of the repository is on.
 
 ## Phone check of 469248925 on 1 January 2027
 
@@ -177,7 +179,7 @@ Limits for now:
 - 3.3, search: `ReadAlong.sentences` takes the marks of the listener. Within 10 seconds of a mark, the mark is stronger than the search.
   Farther away, it only tells which of several equal parts of the book the voice reads. Its time counts from the start of the audiobook.
   Unit tests: two equal works, another edition of the same text, a mark in the second part while the voice reads the first.
-- 3.3, still open: the reader must give its marks to `ReadAlong` (`:features:reader`). Then test a correction on the phone.
+- 3.3, page: the reader gives the marks of "Link here" to `ReadAlong`, and a new mark moves the page at once. Still open: test a correction on the phone.
 
 ## Findings of the first review
 

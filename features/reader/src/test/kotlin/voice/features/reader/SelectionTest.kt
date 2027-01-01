@@ -52,6 +52,26 @@ class SelectionTest {
   }
 
   @Test
+  fun aMarkOfTheListenerReachesTheSearchAndIsKept() {
+    prefs.edit().clear().commit()
+    val marks = prefs.marks("book")
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", 700, false, {}, {}, cues = marks) }
+      }
+    }
+    compose.onNodeWithText("First line.", substring = true).performSemanticsAction(
+      SemanticsActions.SetSelection,
+    ) {
+      check(it(2, 8, false))
+    }
+    compose.onNodeWithText("Link here").performSemanticsAction(SemanticsActions.OnClick)
+    compose.waitForIdle()
+    assertEquals(listOf(Cue(700, 0, 2, 8)), marks.toList())
+    assertEquals(marks.toList(), prefs.marks("book").toList())
+  }
+
+  @Test
   fun theHeardSentenceOpensItsSection() {
     prefs.edit().clear().commit()
     val heard = listOf(ShownSentence(section = 1, range = 0..4, startMs = 60_000, endMs = 61_000))

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import voice.core.data.BookId
 import voice.core.data.repo.BookRepository
+import voice.core.reader.Mark
 import voice.core.reader.ReadAlong
 import voice.core.reader.ShownSentence
 import voice.core.speech.SpeechModelDownloader
@@ -30,13 +32,15 @@ internal fun ReaderGraph.rememberSentences(
   ebook: EbookText,
   time: Long,
   modelReady: Boolean,
+  cues: List<Cue>,
 ): State<List<ShownSentence>> {
   val clock = remember { MutableStateFlow(time) }
   SideEffect { clock.value = time }
   return remember(modelReady) {
       flow {
         val chapters = books.get(BookId(audiobook))?.chapters.orEmpty()
-        emitAll(readAlong.sentences(chapters, ebook, clock))
+        val marks = snapshotFlow { cues.map { Mark(it.time, it.section, it.start) } }
+        emitAll(readAlong.sentences(chapters, ebook, clock, marks))
       }
     }
     .collectAsStateWithLifecycle(emptyList())

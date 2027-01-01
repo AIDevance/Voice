@@ -141,7 +141,8 @@ fun ReaderDialog(
             key(uri, generation) {
               val graph = remember { rootGraphAs<ReaderGraph>() }
               val download = rememberModelDownload(graph.speechModel)
-              val heard by graph.rememberSentences(id, loaded, time, download.ready)
+              val marks = remember { prefs.marks("$id|$uri") }
+              val heard by graph.rememberSentences(id, loaded, time, download.ready, marks)
               ReaderPage(
                 loaded,
                 prefs,
@@ -152,6 +153,7 @@ fun ReaderDialog(
                 listen,
                 heard,
                 download,
+                marks,
               )
             }
         }
