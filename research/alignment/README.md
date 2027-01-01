@@ -46,6 +46,37 @@ Each way is measured with and without the forced aligner.
   can be wrong in the same place.
 - The speed is that of one thread of a GitHub machine. It says how the ways compare. It is not the speed of a phone.
 
+## The result
+
+Second run, [53004158713](https://github.com/shafed/Voice/actions/runs/53004158713): 12 recordings, 1.34 hours, 664 sentences, a book of 54,109 words, sherpa-onnx 2.0.4.
+
+| | A | A + aligner | B | B + aligner |
+| --- | --- | --- | --- | --- |
+| Screen right | 99.4% | 99.6% | 99.8% | 99.6% |
+| Median error of the start | 0.56 s | 0.025 s | 0.055 s | 0.025 s |
+| 95% of the errors are below | 0.88 s | 0.38 s | 0.15 s | 0.38 s |
+| Start within 0.3 s | 13% | 93% | 97% | 94% |
+| Start within 1 s | 97% | 98% | 99.6% | 98% |
+| Text shown over sound that is not in the book | 2% | 9% | 9% | 28% |
+| Sentences with a time that nobody read | 0 | 0 | 0 | 0 |
+| Seconds of work for one second of sound | 0.021 | 0.029 | 0.026 | 0.033 |
+
+| Harder cases, screen right | A | B |
+| --- | --- | --- |
+| Other edition | 99.3% | 99.6% |
+| Repeated sentences | 99.4% | 99.8% |
+| Music and hiss | 93.1% | 97.6% |
+
+- Collection: every chapter found its own work. Of the samples of 30 and 60 seconds all were right. Of the samples of 15 seconds
+  none was wrong, and up to one in each chapter gave no answer. Between 94% and 100% of the sentences of a chapter got a time.
+  In one chapter one sentence (A) or two sentences (B) of another chapter got a time.
+- The two ways differ by 0.02 to 0.04 seconds in the median on the Oz chapters, and by less than 0.3 seconds in 95% to 98% of the sentences.
+- Peak memory of the whole Python process is 228 MB for A, 258 MB for B and 290 MB for the aligner. 148 MB of it is there before the model.
+- The text of Moonshine on sherpa-onnx 1.13.8 and on 2.0.4 is equal in all 493 pieces.
+
+**Choice: B without the aligner.** It is the only way above 95% in every case, and it needs one model.
+Its authors trained it on LibriSpeech and other open speech, so these recordings suit it. Other readers can give lower numbers.
+
 ## What changed after the first run
 
 The first run is [53001436109](https://github.com/shafed/Voice/actions/runs/53001436109). Its numbers looked wrong in two places, so the second run measures them again:
