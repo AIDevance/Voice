@@ -149,6 +149,8 @@ include(":core:freebooks")
 
 include(":features:freeBooks")
 
+include(":core:speech")
+
 include(":core:store:api")
 
 include(":core:store:impl")
