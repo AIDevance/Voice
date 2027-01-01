@@ -24,6 +24,8 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 
 ## Works
 
+- Task 0.3. The plan is approved on 1 January 2027.
+- Tasks 1.1 and 1.2. The app has its own ID, name and icon color. Each run of the checks saves an APK.
 - Task 0.1. The unchanged fork passes every check, the smoke test included: [run 53000438119](https://github.com/shafed/Voice/actions/runs/53000438119).
 - Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53004158713](https://github.com/shafed/Voice/actions/runs/53004158713).
 
@@ -46,9 +48,10 @@ The branch `task/alignment` spreads them over the loud places only. This is not 
 
 ## In progress
 
-- Task 2.2, branch `task/alignment`: the matching code in Kotlin. Its own tests pass in the online Kotlin compiler.
-  The comparison with the benchmark on real recordings waits for GitHub Actions.
-- The branches `task/*` have a first review. They wait for the fixes below and for the approval of the plan (task 0.3).
+- Task 2.2: the matching code in Kotlin is in `:core:alignment`. Its own tests pass.
+  The comparison with the benchmark on real recordings is running.
+- Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are missing.
+- The branches `task/ebook-*` and `task/reader-*` with the screen wait for the fixes below.
 
 ## Findings of the first review
 
@@ -62,7 +65,6 @@ Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no pho
 | `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) |
 | `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone |
 | `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
-| `task/reader-identity` | `.agents/skills/emulator/SKILL.md` still names the old application ID in three commands. | Search |
 
 Tests for the first two findings are in the branch `check/ebook-text`. All five fail on `task/ebook-fb2`
 and confirm both findings: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
@@ -90,7 +92,6 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. Approval of this plan and of the result (task 0.3).
-2. Fix the findings of the review, then merge the branches in this order: `task/reader-identity`, `task/reader-apk`,
-   `task/ebook-epub`, `task/ebook-fb2`, `task/reader-screen`, `task/reader-selection`, `task/reader-actions`.
-3. Tasks 2.2 and 2.3.
+1. Fix the findings of the review, then merge the branches in this order: `task/ebook-epub`, `task/ebook-fb2`,
+   `task/reader-screen`, `task/reader-selection`, `task/reader-actions`.
+2. Tasks 2.2 and 2.3.
