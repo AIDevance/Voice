@@ -158,6 +158,16 @@ Limits for now:
 - A download stops when the person closes the reader. The next tap goes on from the same place.
 - Audiobooks that play from a server have no file on the phone, so their text does not follow.
 
+### Stage S3: the collection
+
+- 3.1: each search goes through the whole ebook, so the audiobook finds its own work in a collection. Checked on the seven Oz books
+  ([run 53134230407](https://github.com/shafed/Voice/actions/runs/53134230407)) and in a unit test in the order 2, 4, 5, 6, 3, 1, 7.
+- 3.2: the files of an audiobook are one line of time, and their borders do not matter. A unit test has files of 60 sentences and sections of 40.
+- 3.3, search: `ReadAlong.sentences` takes the marks of the listener. Within 10 seconds of a mark, the mark is stronger than the search.
+  Farther away, it only tells which of several equal parts of the book the voice reads. Its time counts from the start of the audiobook.
+  Unit tests: two equal works, another edition of the same text, a mark in the second part while the voice reads the first.
+- 3.3, still open: the reader must give its marks to `ReadAlong` (`:features:reader`). Then test a correction on the phone.
+
 ## Findings of the first review
 
 Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no phone and did not build the app.
