@@ -2,6 +2,7 @@ package voice.core.speech
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
@@ -37,10 +38,9 @@ class SpeechRecognizerTest {
 
     val expected = spokenWords(PASSAGE).map { it.text }
     val found = longestCommonPart(expected, heard.map { it.text })
-    assertTrue(
-      found >= 0.9 * expected.size,
-      "$found of ${expected.size} words in: ${heard.joinToString(" ") { it.text }}",
-    )
+    val result = "$found of ${expected.size} words in: ${heard.joinToString(" ") { it.text }}"
+    Log.i("SpeechTest", result)
+    assertTrue(found >= 0.9 * expected.size, result)
     assertEquals(heard.sortedBy { it.startMs }, heard)
   }
 
