@@ -70,9 +70,7 @@ class SelectionTest {
     assertEquals(listOf(Cue(700, 0, 2, 8)), marks.toList())
     assertEquals(marks.toList(), prefs.marks("book").toList())
 
-    compose
-      .onNodeWithText("Remove this link")
-      .performSemanticsAction(SemanticsActions.OnClick)
+    compose.onNodeWithText("Remove this link").performSemanticsAction(SemanticsActions.OnClick)
     compose.waitForIdle()
     assertEquals(emptyList(), marks.toList())
     assertEquals(emptyList(), prefs.marks("book").toList())
