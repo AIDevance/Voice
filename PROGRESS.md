@@ -30,6 +30,9 @@ Its start was 990 ms. At zero, no sentence covers the position.
 In `ReaderPage`, automatic scrolling changes the section only when a sentence is active.
 The old page can therefore stay on screen until playback starts.
 
+Corrected after this check, not tested on the phone again: after a jump or when the reader opens, the page shows the next sentence
+that starts within 30 seconds, without the highlight. In steady playback the page stays until that sentence starts.
+
 We recorded the screen with `adb shell screenrecord --size 360x780`.
 We used `ffmpeg` with `crop=110:26:18:152,signalstats,metadata=print` to time the highlight on the heading.
 The first change at Play was at 0.947 s. The heading of chapter 10 lit up at 2.263 s.
@@ -120,6 +123,17 @@ Almost all of it is one library of 26.5 MB for `arm64-v8a`. The library for `x86
 - On other processors than `arm64-v8a` the engine does not start. The smoke test on GitHub uses `x86_64`.
   If it must recognize speech, add that library to the debug APK in `core/speech/build.gradle.kts`.
 
+### Tasks 8.1 to 8.3: what the release must say
+
+- README.md, the settings and [PRIVACY.md](PRIVACY.md) say that this is a modified version of Voice by Paul Woitaschek, with its license.
+- The links for help, ideas and error reports lead to this repository. Requests to Wikimedia name this repository too.
+  The Issues of the repository are off, so these links do not work yet. The owners must turn them on before the release.
+- The app does not ask for money in the name of the author of Voice. README.md keeps the link to the author's Ko-fi.
+- [THIRD-PARTY.md](THIRD-PARTY.md) lists 257 library packages, the speech engine with its parts, the model and the font.
+  The library list is from the files of the packages on Maven ([run 53148407946](https://github.com/AIDevance/Voice/actions/runs/53148407946)),
+  the list of the engine is from its build files for version 2.0.4.
+- Many texts in the app still say "Voice" and not "Voice Reader", in every language.
+
 ## In progress
 
 ### Task 2.4: the text follows the voice
@@ -184,6 +198,6 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. Check the chapter change on pause and compare ten positions with the audio.
+1. Check the chapter change on the phone again and compare ten positions with the audio.
 2. A signing key, see above.
-3. Tasks 8.1 to 8.3, then the first release.
+3. Turn on Issues, then the first release (8.4).
