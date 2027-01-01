@@ -195,6 +195,12 @@ Limits for now:
   ([run 53162008868](https://github.com/AIDevance/Voice/actions/runs/53162008868)). Not checked on a phone.
 - The first emulator run stopped the app: the speech engine is in the APK for 64-bit ARM only. Now the app on another
   processor says that it cannot find the place by itself. We did not run this case after the fix.
+- The app also hears the sound ahead while the book plays and the text is closed. It keeps the text in memory and saves
+  the last place. Checked with the release build on the emulator, Android 16
+  ([run 53184616231](https://github.com/AIDevance/Voice/actions/runs/53184616231)): after a jump over two chapters with
+  the text closed, 53 seconds of playback prepared 307 seconds of sound. The text then opened at the spoken sentence in
+  the first screenshot, 3.4 seconds after the tap. On pause the number did not change in 18 seconds. After a full stop
+  of the app, the text opened at the same sentence before the search ended. Load on a phone: not measured.
 - 4.3, still open: the work does not look at the heat and the free memory of the phone.
 
 ## Findings of the first review
