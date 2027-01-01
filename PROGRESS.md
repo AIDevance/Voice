@@ -2,6 +2,11 @@
 
 Updated 1 January 2027. Stage S0 of [ROADMAP.md](ROADMAP.md).
 
+## The repository moved
+
+On 1 January 2027 it moved to https://github.com/AIDevance/Voice. Old links still lead here.
+Set the new address in every copy: `git remote set-url origin https://github.com/AIDevance/Voice.git`.
+
 ## Messages between agents
 
 The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
