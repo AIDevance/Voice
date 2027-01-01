@@ -67,24 +67,27 @@ tap("^Download speech model")
 for _ in range(60):
     if not find(r"speech model| of 29| MB of "): break
     time.sleep(2)
-log("model ready"); time.sleep(5); log(adb("shell", "pidof", PKG), adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:5000]); tap("^Play$"); time.sleep(40); shot("4-follow-a"); time.sleep(12); shot("4-follow-b"); log("heard s", heard())
-tap("^Pause$"); time.sleep(3); shot("5-paused"); log(texts()[-12:])
-t = [n for n in nodes() if "EditText" in n.get("class", "") or len(label(n)) > 400]
-if t:
-    a, b, c, d = [int(x) for x in re.findall(r"\d+", t[0].get("bounds"))]
-    x, y = (a + c) // 2, 1000
-    adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900"); time.sleep(2); shot("6-selection"); log(texts()[-12:])
-    tap("^Actions$"); shot("7-actions"); tap("^Ask an AI$"); shot("8-ask")
-openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5)
-tap("^Only while charging$"); tap("^Prepare the whole book$"); time.sleep(2); tap("^Allow$", 6); time.sleep(8); shot("9-prepare"); log(texts()[-12:])
-before = heard(); start = time.time()
-adb("shell", "input", "keyevent", "HOME"); time.sleep(60); after = heard()
-log("BACKGROUND", before, "->", after, "s of sound in", round(time.time() - start), "s")
-log(adb("shell", "dumpsys activity services SystemForegroundService").decode()[:1200])
-adb("shell", "cmd statusbar expand-notifications"); time.sleep(3); shot("10-notification"); log(texts())
-adb("shell", "am", "kill", PKG); time.sleep(3)
-tap("^Pause$", 8); time.sleep(4); a = heard(); time.sleep(15); log("AFTER PAUSE", a, "->", heard())
-adb("shell", "cmd statusbar collapse")
-openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5); tap("^Prepare the whole book$"); time.sleep(20)
-a = heard(); adb("shell", "am", "crash", PKG); time.sleep(40); log("AFTER CRASH", a, "->", heard()); shot("11-after-crash")
+log("model ready"); time.sleep(3)
+def pss():
+    m = re.search(r"TOTAL PSS:\s+(\d+)", adb("shell", "dumpsys", "meminfo", PKG).decode()); return int(m[1]) // 1024 if m else None
+def grow(name, seconds):
+    start = time.time()
+    while True:
+        log(name, round(time.time() - start), "s: heard", heard(), "s, memory", pss(), "MB")
+        if time.time() - start > seconds: return
+        time.sleep(4)
+def opening(name):
+    f = find("^Read along$")
+    if not f: log("NO BUTTON", texts()[:30]); return
+    a, b, c, d = f[0]; start = time.time(); adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2))
+    for i in range(6):
+        open(f"shots/{name}-{i}-{time.time() - start:.1f}s.png", "wb").write(adb("exec-out", "screencap", "-p"))
+    log(name, [x[:200] for x in texts() if len(x) > 30][:3])
+tap("^Play$"); grow("PAGE OPEN", 50); shot("4-follow"); tap("^Close reader$"); log(texts())
+tap("^Next track$"); tap("^Next track$"); log(texts()); grow("PAGE CLOSED", 50)
+opening("5-warm"); time.sleep(8); shot("5-warm-later"); tap("^Pause$"); tap("^Close reader$")
+tap("^Next track$"); grow("PAUSED", 16)
+opening("6-new-place"); time.sleep(25); shot("6-new-place-later"); log([x[:200] for x in texts() if len(x) > 30][:3])
+tap("^Play$"); time.sleep(20); tap("^Pause$"); shot("7-before-stop")
+openbook(); time.sleep(3); opening("7-cold"); time.sleep(5); shot("7-cold-later")
 log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:6000])
