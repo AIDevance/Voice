@@ -303,10 +303,11 @@ class ListeningStatsScreenTest {
           listOf("Dune", "Emma", "Ulysses").map {
             FinishedBookViewState(dune.copy(id = BookId(it), name = it), friday)
           },
+        supporterBadge = SupporterBadge.ThreeMonths,
       ),
     )
 
-    compose.onNodeWithText("Ulysses").performScrollTo()
+    compose.onNodeWithText("Thanks for supporting Voice").performScrollTo()
     compose.onNodeWithText("Books finished").assertIsDisplayed()
     compose.onNodeWithText("3").assertIsDisplayed()
     listOf("Dune", "Emma", "Ulysses").forEach {
