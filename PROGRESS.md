@@ -187,7 +187,13 @@ Limits for now:
   The page and the preparation share the words and use one recognizer. Unit tests: the order, and a stop in the middle loses at most one piece.
   We repeated the tests 15 times without a failure ([run 53153374830](https://github.com/AIDevance/Voice/actions/runs/53153374830)).
 - 4.2: a button "Prepare the whole book" with the progress, a pause and "Only while charging". WorkManager continues the work after a restart.
-  The notification has a pause button too. Tests cover the row of the reader only. Nobody ran the work in the background on a device yet.
+  The notification has a pause button too. Tests cover the row of the reader only.
+- Emulator, Android 16, a book of 56 minutes: [run 53156400285](https://github.com/AIDevance/Voice/actions/runs/53156400285).
+  With the app in the background, 60 seconds of work prepared 934 seconds of sound. After "Pause" in the notification
+  the number did not change in 20 seconds. After a forced crash the work continued by itself: 1996 to 2447 seconds in
+  40 seconds. Not checked on a phone.
+- The first emulator run stopped the app: the speech engine is in the APK for 64-bit ARM only. Now the app on another
+  processor says that it cannot find the place by itself. We did not run this case after the fix.
 - 4.3, still open: the work does not look at the heat and the free memory of the phone.
 
 ## Findings of the first review
@@ -215,7 +221,10 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Needed from the repository owner
 
-- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). It cannot install over the test builds.
+- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). The workflow "Release candidate" makes the
+  files for it: the APK without a signature, the source, the license files and their SHA-256. The application ID is
+  `com.aidevance.voicereader` from the first release on. The test builds have another ID, so the release installs next to
+  them and does not take their library.
 
 ## Decisions
 

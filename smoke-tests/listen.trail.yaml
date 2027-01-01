@@ -10,9 +10,9 @@ trail:
     recording:
       android:
         - android_forceStop:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         - openApp:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
 
   - step: "Open the book Snakey"
     recording:
@@ -99,9 +99,9 @@ trail:
     recording:
       android:
         - android_forceStop:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         - openApp:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
 
   - step: "Open Snakey from Continue listening"
     recording:

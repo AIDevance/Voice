@@ -1,0 +1,57 @@
+name: Release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: Version name, for example 1.0.0
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/build_setup
+
+      - name: Build the APK without a signature
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          minutes=$((($(date +%s) - $(date -d 2026-11-13T20:00:00Z +%s)) / 60))
+          version_code=$((5411003 + minutes))
+          echo "VERSION_CODE=$version_code" >> "$GITHUB_ENV"
+          ./gradlew :app:assembleFossRelease "-Pvoice.versionName=$VERSION_NAME" "-Pvoice.versionCode=$version_code"
+
+      - name: Put the files together
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          name="voice-reader-$VERSION_NAME"
+          mkdir package
+          cp app/build/outputs/apk/foss/release/*.apk "package/$name-unsigned.apk"
+          cp app/build/outputs/mapping/fossRelease/mapping.txt "package/$name-mapping.txt"
+          cp LICENSE.md THIRD-PARTY.md THIRD-PARTY-LICENSES.txt package/
+          git archive --format=tar.gz --prefix="$name/" --output="package/$name-source.tar.gz" HEAD
+          printf 'version name %s\nversion code %s\ncommit %s\n' \
+            "$VERSION_NAME" "$VERSION_CODE" "$GITHUB_SHA" > package/VERSION.txt
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump badging "package/$name-unsigned.apk" | grep -E "^(package|minSdkVersion|targetSdkVersion|native-code|application-label):" | tee -a package/VERSION.txt
+          grep -q "package: name='com.aidevance.voicereader'" package/VERSION.txt
+          "$tools/zipalign" -c -P 16 4 "package/$name-unsigned.apk"
+          cd package
+          sha256sum -- * | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voice-reader-release-candidate
+          path: package
+          if-no-files-found: error
+          compression-level: 0

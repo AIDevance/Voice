@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val PACKAGE = "io.github.shafed.voicereader"
+private const val PACKAGE = "com.aidevance.voicereader"
 private const val BOOK = "Book"
 private const val TIMEOUT = 30_000L
 

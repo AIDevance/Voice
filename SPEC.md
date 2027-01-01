@@ -10,7 +10,7 @@ The device is a Samsung Galaxy S24 FE. Every function of Voice stays, and so doe
 | ID | Requirement |
 | --- | --- |
 | G1 | All processing is on the phone. After the models are on the phone, everything works without the internet. |
-| G2 | The app has its own application ID, `io.github.shafed.voicereader`, and the name Voice Reader. It installs next to Voice and never touches the data of Voice. |
+| G2 | The app has its own application ID, `com.aidevance.voicereader`, and the name Voice Reader. It installs next to Voice and never touches the data of Voice. |
 | G3 | The app installs without models. A button downloads them and shows the size first. |
 | G4 | If another AIDevance app already has the same model in the shared folder, the app uses it. Without the shared folder the app keeps its own copy. |
 | G5 | The text on the screen is always the text of the book. Recognized words only find the place. |

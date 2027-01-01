@@ -10,12 +10,12 @@ trail:
     recording:
       android:
         - mobile_clearAppData:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
         # The picker opens in the folder it showed last.
         - mobile_clearAppData:
             appId: com.google.android.documentsui
         - openApp:
-            appId: io.github.shafed.voicereader
+            appId: com.aidevance.voicereader
 
   - step: "Start the onboarding"
     recording:
