@@ -179,7 +179,7 @@ Limits for now:
 - 3.3, search: `ReadAlong.sentences` takes the marks of the listener. Within 10 seconds of a mark, the mark is stronger than the search.
   Farther away, it only tells which of several equal parts of the book the voice reads. Its time counts from the start of the audiobook.
   Unit tests: two equal works, another edition of the same text, a mark in the second part while the voice reads the first.
-- 3.3, page: the reader gives the marks of "Link here" to `ReadAlong`, and a new mark moves the page at once. Still open: test a correction on the phone.
+- 3.3, page: the reader gives the marks of "Link here" to `ReadAlong`, and a new mark moves the page at once. "Remove this link" takes a wrong mark away. Still open: test a correction on the phone.
 
 ## Findings of the first review
 

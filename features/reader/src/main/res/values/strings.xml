@@ -20,6 +20,7 @@
   <string name="reader_model_wrong">The downloaded file is damaged. Try again.</string>
   <string name="reader_model_space">There is not enough space on the phone.</string>
   <string name="reader_link">Link here</string>
+  <string name="reader_unlink">Remove this link</string>
   <string name="reader_listen">Listen</string>
   <string name="reader_sections">Sections</string>
   <string name="reader_position">%1$d / %2$d</string>

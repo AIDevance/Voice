@@ -69,6 +69,22 @@ class SelectionTest {
     compose.waitForIdle()
     assertEquals(listOf(Cue(700, 0, 2, 8)), marks.toList())
     assertEquals(marks.toList(), prefs.marks("book").toList())
+
+    compose
+      .onNodeWithText("Remove this link")
+      .performSemanticsAction(SemanticsActions.OnClick)
+    compose.waitForIdle()
+    assertEquals(emptyList(), marks.toList())
+    assertEquals(emptyList(), prefs.marks("book").toList())
+  }
+
+  @Test
+  fun aWrongMarkIsFoundByItsTextOrItsTime() {
+    val mark = Cue(time = 100_000, section = 1, start = 10, end = 20)
+    val marks = listOf(Cue(time = 0, section = 1, start = 50, end = 60), mark)
+    assertEquals(mark, marks.markNear(900_000, 1, TextRange(15, 30)))
+    assertEquals(mark, marks.markNear(120_000, 0, TextRange(0, 5)))
+    assertEquals(null, marks.markNear(900_000, 0, TextRange(15, 30)))
   }
 
   @Test

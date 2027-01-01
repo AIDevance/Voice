@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
+import kotlin.math.abs
 import voice.core.reader.ShownSentence
 import voice.core.reader.text
 import voice.core.ui.R as Ui
@@ -36,6 +37,20 @@ internal fun SharedPreferences.marks(key: String): SnapshotStateList<Cue> =
     }
     .sortedBy { it.time }
     .toMutableStateList()
+
+private fun SharedPreferences.saveMarks(key: String, marks: List<Cue>) = edit {
+  putStringSet(
+    "marks:$key",
+    marks.map { "${it.time}:${it.section}:${it.start}:${it.end}" }.toSet(),
+  )
+}
+
+// ux: a wrong mark moves the page to another text, so the time finds the mark as well as the text.
+internal fun List<Cue>.markNear(time: Long, section: Int, selection: TextRange): Cue? =
+  firstOrNull { it.section == section && selection.intersects(TextRange(it.start, it.end)) }
+    ?: minByOrNull { abs(it.time - time) }?.takeIf { abs(it.time - time) < NEAR_MARK_MS }
+
+private const val NEAR_MARK_MS = 60_000L
 
 private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last + 1)
 
@@ -163,12 +178,7 @@ internal fun ColumnScope.ReaderPage(
           cues.removeAll { it.time == time || (it.section == index && it.start == selection.min) }
           cues.add(Cue(time, index, selection.min, selection.max))
           cues.sortBy { it.time }
-          prefs.edit {
-            putStringSet(
-              "marks:$key",
-              cues.map { "${it.time}:${it.section}:${it.start}:${it.end}" }.toSet(),
-            )
-          }
+          prefs.saveMarks(key, cues)
         },
       ) {
         Text(stringResource(R.string.reader_link))
@@ -178,6 +188,16 @@ internal fun ColumnScope.ReaderPage(
           Text(stringResource(R.string.reader_listen))
         }
     }
+    val wrong = cues.markNear(time, index, selection)
+    if (wrong != null)
+      TextButton(
+        onClick = {
+          cues.remove(wrong)
+          prefs.saveMarks(key, cues)
+        },
+      ) {
+        Text(stringResource(R.string.reader_unlink))
+      }
   } else if (shown != null && !follow) {
     TextButton(onClick = { follow = true }) { Text(stringResource(R.string.reader_follow)) }
   } else if (download?.ready == false) {
