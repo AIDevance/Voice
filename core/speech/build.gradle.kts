@@ -74,6 +74,12 @@ androidComponents {
       phoneEngine,
       UnpackSpeechEngine::libraries,
     )
+    if (variant.buildType == "debug") {
+      variant.sources.jniLibs?.addGeneratedSourceDirectory(
+        emulatorEngine,
+        UnpackSpeechEngine::libraries,
+      )
+    }
     variant.deviceTests[DeviceTestBuilder.ANDROID_TEST_TYPE]
       ?.sources
       ?.jniLibs

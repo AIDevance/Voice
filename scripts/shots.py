@@ -61,7 +61,7 @@ tap("^Download speech model")
 for _ in range(60):
     if not find(r"speech model| of 29| MB of "): break
     time.sleep(2)
-log("model ready"); tap("^Play$"); time.sleep(40); shot("4-follow-a"); time.sleep(12); shot("4-follow-b"); log("heard s", heard())
+log("model ready"); time.sleep(5); log(adb("shell", "pidof", PKG), adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:5000]); tap("^Play$"); time.sleep(40); shot("4-follow-a"); time.sleep(12); shot("4-follow-b"); log("heard s", heard())
 tap("^Pause$"); time.sleep(3); shot("5-paused"); log(texts()[-12:])
 t = [n for n in nodes() if "EditText" in n.get("class", "") or len(label(n)) > 400]
 if t:
@@ -81,4 +81,4 @@ tap("^Pause$", 8); time.sleep(4); a = heard(); time.sleep(15); log("AFTER PAUSE"
 adb("shell", "cmd statusbar collapse")
 sh(EMU, "open", "BookOverview", '{"type":"Playback","bookId":"%s"}' % book); time.sleep(4); tap("^Read along$"); time.sleep(5); tap("^Prepare the whole book$"); time.sleep(20)
 a = heard(); adb("shell", "am", "crash", PKG); time.sleep(40); log("AFTER CRASH", a, "->", heard()); shot("11-after-crash")
-log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[-3000:])
+log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:6000])
