@@ -84,6 +84,7 @@ The app is a modified version of Voice under GPL-3.0. The first public version c
 | 8.3 A list of everything taken from others: speech engine, model, fonts, libraries, each with its license | 2.3 | Each part of the APK is in the list |
 | 8.4 A release: a tag on the exact source, the signed APK, its SHA-256, the license, the list from 8.3, a link to the source | 1.3, 2.4, 8.1 to 8.3 | The APK from the link installs, and the tag builds the same version |
 | 8.5 A page with a description, screenshots and the download link, in English and Russian | 8.4 | The link on the page gives the released file |
+| 8.6 Offer our additions to the author of Voice, in parts. The author decides. Before this, the repository owners lift the rule against upstream pull requests in AGENTS.md | 8.5 | The author has an offer with a working example |
 
 ## Later
 
