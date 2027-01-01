@@ -74,8 +74,18 @@ Second run, [53004158713](https://github.com/shafed/Voice/actions/runs/530041587
 - Peak memory of the whole Python process is 228 MB for A, 258 MB for B and 290 MB for the aligner. 148 MB of it is there before the model.
 - The text of Moonshine on sherpa-onnx 1.13.8 and on 2.0.4 is equal in all 493 pieces.
 
-**Choice: B without the aligner.** It is the only way above 95% in every case, and it needs one model.
+B without the aligner is the only way above 95% in every case, and it needs one model.
 Its authors trained it on LibriSpeech and other open speech, so these recordings suit it. Other readers can give lower numbers.
+
+**Choice: A without the aligner.** Other AIDevance apps use the same 29 MB file, so a phone needs one model for all of them.
+It reaches the target on clean recordings. B stays ready if real books lose their place.
+
+## After the second run
+
+- A spread the words of a piece over its silence too, so sentences started half a second early. Now only the loud places count.
+- After a jump in the text the rest of the block was lost. Now it is searched again.
+
+These two changes are not measured yet.
 
 ## What changed after the first run
 

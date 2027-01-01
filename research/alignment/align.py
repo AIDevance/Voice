@@ -190,9 +190,11 @@ def follow(book, words, block=150):
         if len(found) >= 0.3 * len(part):
             pairs += [(i + a, b) for a, b in found]
             place = found[-1][1] + 1
+            # The rest of the block can belong to another place, so it is searched again.
+            i += found[-1][0] + 1
         else:
             place = None
-        i += block
+            i += block
     return pairs, searches
 
 
@@ -212,10 +214,30 @@ def level(sound):
     return 10 * np.log10(np.mean(np.square(sound, dtype=np.float64)) + 1e-12)
 
 
+def levels_of(sound):
+    """The loudness of each 30 ms, in decibels."""
+    n = len(sound) // STEP
+    return 10 * np.log10(np.mean(np.square(sound[: n * STEP].reshape(n, STEP), dtype=np.float64), axis=1) + 1e-12)
+
+
+def spread(sound, texts):
+    """A time for each word of a piece when the model gives none: by letters, over the loud places only."""
+    levels = levels_of(sound)
+    if not texts or not len(levels):
+        return []
+    floor, top = np.percentile(levels, 5), np.max(levels)
+    spoken = np.concatenate([[0], np.cumsum(levels >= floor + 0.3 * (top - floor))])
+    letters = np.concatenate([[0], np.cumsum([len(t) + 1 for t in texts])]) / sum(len(t) + 1 for t in texts)
+    goal = letters * spoken[-1]
+    starts = np.searchsorted(spoken, goal[:-1] + 1e-6, "right") - 1
+    ends = np.searchsorted(spoken, goal[1:] - 1e-6, "left")
+    return [(float(a) * STEP / RATE, float(b) * STEP / RATE) for a, b in zip(starts, ends)]
+
+
 def cut(sound, longest=9.0, pause=0.45, least=1.0):
     """Pieces (start, end) in samples. Cut at pauses; a long speech at its quietest place, as AIDevance Recorder does."""
     n = len(sound) // STEP
-    levels = 10 * np.log10(np.mean(np.square(sound[: n * STEP].reshape(n, STEP), dtype=np.float64), axis=1) + 1e-12)
+    levels = levels_of(sound)
     floor = np.percentile(levels, 10)
     quiet = levels < max(floor + 8, -58)
     most, few = int(longest * 1000 / 30), int(least * 1000 / 30)

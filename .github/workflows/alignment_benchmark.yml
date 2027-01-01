@@ -58,4 +58,12 @@ jobs:
         if: always()
         with:
           name: alignment-result
-          path: research/alignment/result.json
+          path: |
+            research/alignment/result.json
+            research/alignment/export
+      - uses: ./.github/actions/build_setup
+      - name: Compare the Kotlin code of the app with the benchmark
+        working-directory: .
+        env:
+          ALIGNMENT_EXPORT: ${{ github.workspace }}/research/alignment/export
+        run: ./gradlew :core:alignment:test --rerun

@@ -15,9 +15,10 @@ import numpy as np
 import sherpa_onnx
 import soundfile as sf
 
-from align import RATE, Book, Sentence, Word, cut, find, follow, islands, level, normalize
+from align import RATE, Book, Sentence, Word, cut, find, follow, islands, level, normalize, spread
 
 DATA = Path("data")
+EXPORT = Path("export")
 
 
 class Moonshine:
@@ -40,9 +41,7 @@ class Moonshine:
         stream.accept_waveform(RATE, sound)
         self.model.decode_stream(stream)
         texts = normalize(stream.result.text)
-        # The best guess without times: the words are spread evenly over the piece.
-        each = len(sound) / RATE / max(1, len(texts))
-        return [Word(t, start + k * each, start + (k + 1) * each, piece) for k, t in enumerate(texts)]
+        return [Word(t, start + a, start + b, piece) for t, (a, b) in zip(texts, spread(sound, texts))]
 
 
 class Ctc(Moonshine):
@@ -460,11 +459,21 @@ def timing(models, refiner, chapters):
     return result
 
 
+def export(name, words, found):
+    """What the Kotlin code of the app gets and what it must give, for the test of `:core:alignment`."""
+    ms = lambda seconds: round(seconds * 1000)
+    EXPORT.mkdir(exist_ok=True)
+    (EXPORT / f"{name}.heard.tsv").write_text("".join(f"{w.text}\t{ms(w.start)}\t{ms(w.end)}\n" for w in words))
+    (EXPORT / f"{name}.expected.tsv").write_text("".join(f"{k}\t{ms(s)}\t{ms(e)}\n" for k, s, e in found))
+
+
 def collection(models, refiner):
     """Seven books in one text, seven separate recordings in another order. Which work and chapter is it?"""
     book, read = oz()
     titles = list(OZ)
     print(f"Oz: {len(book.sentences)} sentences, {len(book.words)} words", flush=True)
+    EXPORT.mkdir(exist_ok=True)
+    (EXPORT / "sentences.txt").write_text("".join(s.text + "\n" for s in book.sentences), encoding="utf-8")
     result = {"words": len(book.words), "ways": {}, "two ways compared": {}}
     starts = {}
     for model in models:
@@ -491,6 +500,7 @@ def collection(models, refiner):
             pairs = islands(pairs)
             matched = {b for _, b in pairs}
             rough = place_words(book, words, pairs)
+            export(f"{model.name}-{titles.index(title) + 1}", words, sentences_with_times(book, rough, matched))
             times = refine(book, sound, pieces, words, pairs, refiner) if model.name.startswith("moonshine") else {}
             found = sentences_with_times(book, {**rough, **times}, matched)
             placed = {k for k, _, _ in found}

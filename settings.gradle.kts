@@ -61,6 +61,8 @@ include(":baselineprofile")
 
 include(":navigation")
 
+include(":core:alignment")
+
 include(":core:analytics:api")
 
 include(":core:analytics:noop")
