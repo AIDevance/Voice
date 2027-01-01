@@ -28,6 +28,21 @@ internal data class Cue(val time: Long, val section: Int, val start: Int, val en
 
 private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last + 1)
 
+/**
+ * The sentence to show while no sentence sounds. [spoken] is the last one that sounded.
+ *
+ * In steady playback the page stays until the next sentence starts. After a jump it shows the place
+ * where the voice goes on.
+ */
+internal fun List<ShownSentence>.placeInPause(time: Long, spoken: Cue?): ShownSentence? {
+  val before = lastOrNull { it.startMs <= time }
+  val steady =
+    before != null && before.section == spoken?.section && before.range.first == spoken.start
+  return if (steady) before else firstOrNull { it.startMs in time..time + LONGEST_PAUSE_MS }
+}
+
+private const val LONGEST_PAUSE_MS = 30_000L
+
 @Composable
 internal fun ColumnScope.ReaderPage(
   book: EbookText,
@@ -59,6 +74,9 @@ internal fun ColumnScope.ReaderPage(
   val active =
     if (heard.isEmpty()) cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
     else heard.lastOrNull { time in it.startMs until it.endMs }?.cue()
+  var spoken by remember { mutableStateOf<Cue?>(null) }
+  LaunchedEffect(active) { if (active != null) spoken = active }
+  val shown = active ?: heard.placeInPause(time, spoken)?.cue()
   val section = book.sections[index]
   val text =
     remember(index) {
@@ -76,12 +94,12 @@ internal fun ColumnScope.ReaderPage(
   }
   LaunchedEffect(index) { prefs.edit { putInt("page:$key", index) } }
   LaunchedEffect(dragging) { if (dragging) follow = false }
-  LaunchedEffect(active, follow, layout, selection) {
-    if (!follow || active == null || !selection.collapsed) return@LaunchedEffect
-    if (index != active.section) index = active.section
-    else if (active.start in text.indices) {
+  LaunchedEffect(shown, follow, layout, selection) {
+    if (!follow || shown == null || !selection.collapsed) return@LaunchedEffect
+    if (index != shown.section) index = shown.section
+    else if (shown.start in text.indices) {
       val result = layout ?: return@LaunchedEffect
-      val top = result.getLineTop(result.getLineForOffset(active.start))
+      val top = result.getLineTop(result.getLineForOffset(shown.start))
       scroll.scrollTo((top.toInt() - scroll.viewportSize / 3).coerceAtLeast(0))
     }
   }
@@ -161,7 +179,7 @@ internal fun ColumnScope.ReaderPage(
           Text(stringResource(R.string.reader_listen))
         }
     }
-  } else if (active != null && !follow) {
+  } else if (shown != null && !follow) {
     TextButton(onClick = { follow = true }) { Text(stringResource(R.string.reader_follow)) }
   } else if (download?.ready == false) {
     ModelDownloadRow(download)

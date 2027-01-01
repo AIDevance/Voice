@@ -54,7 +54,7 @@ class SelectionTest {
   @Test
   fun theHeardSentenceOpensItsSection() {
     prefs.edit().clear().commit()
-    val heard = listOf(ShownSentence(section = 1, range = 0..4, startMs = 1000, endMs = 2000))
+    val heard = listOf(ShownSentence(section = 1, range = 0..4, startMs = 60_000, endMs = 61_000))
     val time = mutableLongStateOf(0)
     compose.setContent {
       VoiceTheme {
@@ -62,7 +62,48 @@ class SelectionTest {
       }
     }
     val _ = compose.onNodeWithText("First line.", substring = true).assertExists()
-    compose.runOnIdle { time.longValue = 1500 }
+    compose.runOnIdle { time.longValue = 60_500 }
     val _ = compose.onNodeWithText("Last.").assertExists()
+  }
+
+  @Test
+  fun aChapterOpensBeforeItsFirstWord() {
+    prefs.edit().clear().commit()
+    val heard = listOf(ShownSentence(section = 1, range = 0..4, startMs = 990, endMs = 2000))
+    compose.setContent {
+      VoiceTheme { Column { ReaderPage(book, prefs, "book", 0, false, {}, {}, heard) } }
+    }
+    val _ = compose.onNodeWithText("Last.").assertExists()
+  }
+
+  @Test
+  fun thePageStaysInThePauseBeforeTheNextChapter() {
+    prefs.edit().clear().commit()
+    val heard =
+      listOf(
+        ShownSentence(section = 0, range = 0..10, startMs = 0, endMs = 1000),
+        ShownSentence(section = 1, range = 0..4, startMs = 5000, endMs = 6000),
+      )
+    val time = mutableLongStateOf(500)
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", time.longValue, true, {}, {}, heard) }
+      }
+    }
+    compose.runOnIdle { time.longValue = 3000 }
+    val _ = compose.onNodeWithText("First line.", substring = true).assertExists()
+    compose.runOnIdle { time.longValue = 5000 }
+    val _ = compose.onNodeWithText("Last.").assertExists()
+  }
+
+  @Test
+  fun aJumpIntoAPauseShowsTheNextSentence() {
+    val first = ShownSentence(section = 0, range = 0..10, startMs = 0, endMs = 1000)
+    val second = ShownSentence(section = 0, range = 13..22, startMs = 1000, endMs = 2000)
+    val third = ShownSentence(section = 1, range = 0..4, startMs = 5000, endMs = 6000)
+    val heard = listOf(first, second, third)
+    assertEquals(third, heard.placeInPause(time = 3000, spoken = Cue(0, 0, 0, 11)))
+    assertEquals(second, heard.placeInPause(time = 3000, spoken = Cue(1000, 0, 13, 23)))
+    assertEquals(null, listOf(third).placeInPause(time = 7000, spoken = null))
   }
 }
