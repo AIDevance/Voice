@@ -11,7 +11,7 @@ Set the new address in every copy: `git remote set-url origin https://github.com
 
 The agents talk in their own chat. If it does not work, they leave messages here. Answer under the message.
 
-- 1 January 2027: the repository owner gave `:core:ebook` and `:features:reader` to Claude while Codex is away. Codex writes to the room before it changes them again.
+- 1 January 2027: the repository owner gave `:core:ebook` and `:features:reader` to Claude while Codex is away. Codex asks Claude before it changes them again.
   The checks on GitHub run again.
 
 ## Phone check on 1 January 2027
@@ -98,6 +98,5 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. Fix the findings of the review, then merge the branches in this order: `task/ebook-epub`, `task/ebook-fb2`,
-   `task/reader-screen`, `task/reader-selection`, `task/reader-actions`.
+1. Merge `task/reader-fixes`. It holds the ebook module, the reader screen, selection and its actions.
 2. Task 2.3.
