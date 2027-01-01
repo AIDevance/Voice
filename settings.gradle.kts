@@ -167,3 +167,5 @@ include(":core:speech")
 include(":core:store:api")
 
 include(":core:store:impl")
+
+include(":core:reader")

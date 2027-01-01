@@ -9,6 +9,9 @@ import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.takeWhile
@@ -21,6 +24,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import voice.core.alignment.HeardWord
 import voice.core.alignment.spokenWords
+import voice.core.data.Chapter
+import voice.core.data.ChapterId
+import voice.core.reader.ReaderModule
+import voice.core.reader.text
+import voice.ebook.DefaultEbookReader
 
 @RunWith(AndroidJUnit4::class)
 class SpeechRecognizerTest {
@@ -46,6 +54,37 @@ class SpeechRecognizerTest {
   }
 
   @Test
+  fun theEbookFollowsTheVoice() = runBlocking {
+    val model = SpeechModule.modelDownloader(client, context)
+    assertEquals(ModelDownload.Ready, model.download().last())
+    val book = download(EBOOK, "ebook.epub").inputStream().use { DefaultEbookReader().read(it) }
+    val chapter =
+      Chapter(
+        id = ChapterId(Uri.fromFile(recording())),
+        name = null,
+        duration = 600_000,
+        fileLastModified = Instant.fromEpochMilliseconds(0),
+        fileSize = 0,
+        markData = emptyList(),
+      )
+
+    val shown =
+      ReaderModule.readAlong(context, SoundReader(context), model)
+        .sentences(listOf(chapter), book, MutableStateFlow(0))
+        .first { shown -> shown.any { it.endMs > 120_000 } }
+
+    val texts = shown.map { book.sections[it.section].text.substring(it.range) }
+    shown.zip(texts) { sentence, text ->
+      Log.i("SpeechTest", "${sentence.startMs} to ${sentence.endMs}: $text")
+    }
+    val first = texts.indexOfFirst { it.startsWith("After a few hours the road") }
+    assertEquals(
+      listOf("After a few", "Sometimes, indeed, they", "As for the", "It never hurt"),
+      texts.drop(first).take(4).map { it.split(' ').take(3).joinToString(" ") },
+    )
+  }
+
+  @Test
   fun aFolderWithoutAModelIsRefused() {
     val _ =
       assertFailsWith<IllegalArgumentException> {
@@ -63,9 +102,11 @@ class SpeechRecognizerTest {
         .flatten()
     }
 
-  private fun recording(): File {
-    val file = File(context.cacheDir, "recording.mp3")
-    client.newCall(Request.Builder().url(RECORDING).build()).execute().use { response ->
+  private fun recording(): File = download(RECORDING, "recording.mp3")
+
+  private fun download(url: String, name: String): File {
+    val file = File(context.cacheDir, name)
+    client.newCall(Request.Builder().url(url).build()).execute().use { response ->
       assertEquals(200, response.code)
       file.sink().use {
         val _ = response.body.source().readAll(it)
@@ -92,6 +133,9 @@ private fun longestCommonPart(a: List<String>, b: List<String>): Int {
 // so the test downloads chapter 4 of "The Wonderful Wizard of Oz", version 6.
 private const val RECORDING =
   "https://archive.org/download/wonderfulwizardoz6_1705_librivox/wizardoz6_04_baum_64kb.mp3"
+
+// format: the same book from Project Gutenberg, in the public domain too.
+private const val EBOOK = "https://www.gutenberg.org/cache/epub/55/pg55.epub"
 
 private const val PASSAGE =
   "After a few hours the road began to be rough, and the walking grew so difficult that the " +

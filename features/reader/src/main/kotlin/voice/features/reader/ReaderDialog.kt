@@ -138,7 +138,7 @@ fun ReaderDialog(
             Spacer(Modifier.weight(1f))
           } else
             key(uri, generation) {
-              ReaderPage(loaded, prefs, "$id|$uri", time, playing, toggle, listen)
+              ReaderPage(loaded, prefs, id, uri.orEmpty(), time, playing, toggle, listen)
             }
         }
       }

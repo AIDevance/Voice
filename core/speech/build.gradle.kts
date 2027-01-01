@@ -90,6 +90,7 @@ dependencies {
 
   testImplementation(libs.okhttp.mockwebserver)
 
+  androidTestImplementation(projects.core.reader)
   androidTestImplementation(libs.androidX.test.junit)
   androidTestImplementation(libs.androidX.test.runner)
   androidTestImplementation(libs.coroutines.test)

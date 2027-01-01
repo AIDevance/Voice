@@ -18,22 +18,46 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import voice.core.common.rootGraphAs
+import voice.core.data.BookId
+import voice.core.reader.ShownSentence
+import voice.core.reader.text
 import voice.core.ui.R as Ui
 import voice.core.ui.bookText
 import voice.ebook.EbookText
 
 internal data class Cue(val time: Long, val section: Int, val start: Int, val end: Int)
 
+private fun ShownSentence.cue() = Cue(startMs, section, range.first, range.last + 1)
+
 @Composable
 internal fun ColumnScope.ReaderPage(
   book: EbookText,
   prefs: SharedPreferences,
-  key: String,
+  audiobook: String,
+  file: String,
   time: Long,
   playing: Boolean,
   toggle: () -> Unit,
   listen: (Long) -> Unit,
 ) {
+  val key = "$audiobook|$file"
+  val graph = remember { rootGraphAs<ReaderGraph>() }
+  val download = rememberModelDownload(graph.speechModel)
+  val clock = remember { MutableStateFlow(time) }
+  SideEffect { clock.value = time }
+  val heard by
+    remember(download.ready) {
+      flow {
+        val chapters = graph.books.get(BookId(audiobook))?.chapters.orEmpty()
+        emitAll(graph.readAlong.sentences(chapters, book, clock))
+      }
+    }
+      .collectAsStateWithLifecycle(emptyList())
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {
     mutableIntStateOf(prefs.getInt("page:$key", 0).coerceIn(book.sections.indices))
@@ -49,11 +73,14 @@ internal fun ColumnScope.ReaderPage(
       sortBy { it.time }
     }
   }
-  val active = cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
+  // product: a place from the sound is exact, so marks made by hand help only without it.
+  val active =
+    if (heard.isEmpty()) cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
+    else heard.lastOrNull { time in it.startMs until it.endMs }?.cue()
   val section = book.sections[index]
   val text =
     remember(index) {
-      section.paragraphs.joinToString("\n\n") { it.text }.ifEmpty { section.title.orEmpty() }
+      section.text.ifEmpty { section.title.orEmpty() }
     }
   val field = remember(index) { TextFieldState(text, TextRange.Zero) }
   val selection = field.selection
@@ -126,7 +153,10 @@ internal fun ColumnScope.ReaderPage(
   if (!selection.collapsed) {
     var actions by remember { mutableStateOf(false) }
     if (actions) SelectionActions(book, index, text, selection, prefs) { actions = false }
-    val match = cues.firstOrNull { it.section == index && selection.min in it.start until it.end }
+    val match =
+      (heard.map { it.cue() } + cues).firstOrNull {
+        it.section == index && selection.min in it.start until it.end
+      }
     Row {
       TextButton(onClick = { actions = true }) { Text(stringResource(R.string.reader_actions)) }
       TextButton(
@@ -151,7 +181,9 @@ internal fun ColumnScope.ReaderPage(
     }
   } else if (active != null && !follow) {
     TextButton(onClick = { follow = true }) { Text(stringResource(R.string.reader_follow)) }
-  } else if (cues.isEmpty()) {
+  } else if (!download.ready) {
+    ModelDownloadRow(download)
+  } else if (heard.isEmpty() && cues.isEmpty()) {
     Text(
       stringResource(R.string.reader_hint),
       Modifier.padding(top = 10.dp),

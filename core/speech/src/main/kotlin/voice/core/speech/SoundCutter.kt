@@ -5,7 +5,10 @@ import kotlin.math.min
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-class Sound(val startMs: Long, val samples: FloatArray)
+class Sound(val startMs: Long, val samples: FloatArray) {
+  val endMs: Long
+    get() = startMs + samples.size / (SAMPLE_RATE / 1000)
+}
 
 fun cutAtPauses(sound: FloatArray): List<IntRange> {
   val cuts = Cuts(sound)

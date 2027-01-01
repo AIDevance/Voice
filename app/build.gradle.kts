@@ -198,6 +198,8 @@ dependencies {
   implementation(projects.features.folderPicker)
   implementation(projects.features.bookOverview)
   implementation(projects.core.search)
+  implementation(projects.core.reader)
+  implementation(projects.core.speech)
   implementation(projects.features.cover)
   implementation(projects.core.documentfile)
   implementation(projects.features.onboarding)

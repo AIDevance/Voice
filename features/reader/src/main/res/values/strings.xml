@@ -12,7 +12,13 @@
   <string name="reader_play">Play</string>
   <string name="reader_pause">Pause</string>
   <string name="reader_follow">Follow audio</string>
-  <string name="reader_hint">Select text to link it to the audio.</string>
+  <string name="reader_hint">The app is looking for this place in the book. You can also select text and link it to the audio.</string>
+  <string name="reader_model">The text can follow the voice in English books. The app listens on the phone, and nothing leaves it.</string>
+  <string name="reader_model_download">Download speech model, %1$s</string>
+  <string name="reader_model_progress">%1$s of %2$s</string>
+  <string name="reader_model_connection">The download stopped. Check the connection and try again.</string>
+  <string name="reader_model_wrong">The downloaded file is damaged. Try again.</string>
+  <string name="reader_model_space">There is not enough space on the phone.</string>
   <string name="reader_link">Link here</string>
   <string name="reader_listen">Listen</string>
   <string name="reader_sections">Sections</string>
