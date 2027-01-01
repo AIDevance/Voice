@@ -36,7 +36,23 @@ The test with an own audiobook on the phone decides.
 
 ## In progress
 
-- Review of the branches `task/*`. They wait for the approval of the plan (task 0.3).
+- The branches `task/*` have a first review. They wait for the fixes below and for the approval of the plan (task 0.3).
+
+## Findings of the first review
+
+Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no phone and did not build the app.
+
+| Branch | Finding | How we know |
+| --- | --- | --- |
+| `task/ebook-epub`, `task/ebook-fb2` | A line break in the file stays in the paragraph. Many ebooks break lines at a fixed width. The reader shows the breaks, and on Android each one ends a sentence. | ICU 64, the library behind `BreakIterator` on Android, makes two sentences of `There were\nfour children.` |
+| `task/ebook-epub`, `task/ebook-fb2` | "Mr." and initials end a sentence. | ICU 64 makes five sentences of `Then Mr. Beaver took Dr. C. S. Lewis home.` |
+| `task/ebook-epub` | Two headings in a row, such as "Chapter One" and its name, make two sections. The first has no text. The titles in the table of contents are not used. | Code reading |
+| `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) |
+| `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone |
+| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
+| `task/reader-identity` | `.agents/skills/emulator/SKILL.md` still names the old application ID in three commands. | Search |
+
+Tests for the first two findings are in the branch `check/ebook-text`. They did not run, because GitHub Actions is switched off.
 
 ## Not verified
 
@@ -45,6 +61,7 @@ The test with an own audiobook on the phone decides.
 
 ## Needed from the repository owner
 
+- GitHub Actions is switched off in the repository since 1 January 2027. Without it no check runs and no APK is built.
 - A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
 
 ## Decisions
