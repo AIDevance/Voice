@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import voice.core.ui.bookText
 import voice.ebook.EbookText
 
@@ -67,7 +68,7 @@ internal fun SelectionActions(
           }
         context.startActivity(Intent.createChooser(intent, null))
       }
-      if (ask) prefs.edit().putString("template", template.text.toString()).apply()
+      if (ask) prefs.edit { putString("template", template.text.toString()) }
       dismiss()
     } catch (_: android.content.ActivityNotFoundException) {
       Toast.makeText(context, R.string.reader_missing, Toast.LENGTH_SHORT).show()
@@ -133,7 +134,7 @@ internal fun SelectionActions(
           slider.value = it
           count = it.toInt()
         },
-        onValueChangeFinished = { prefs.edit().putInt("context", count).apply() },
+        onValueChangeFinished = { prefs.edit { putInt("context", count) } },
       )
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.reader_after), Modifier.weight(1f))
@@ -141,7 +142,7 @@ internal fun SelectionActions(
           checked = after,
           onCheckedChange = {
             after = it
-            prefs.edit().putBoolean("after", it).apply()
+            prefs.edit { putBoolean("after", it) }
           },
         )
       }

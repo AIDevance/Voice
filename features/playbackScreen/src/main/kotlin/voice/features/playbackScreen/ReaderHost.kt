@@ -1,3 +1,5 @@
+@file:Suppress("ComposeCompositionLocalUsage")
+
 package voice.features.playbackScreen
 
 import androidx.compose.runtime.Composable

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ fun ReaderDialog(
           source,
           Intent.FLAG_GRANT_READ_URI_PERMISSION,
         )
-        prefs.edit().putString("file:$id", source.toString()).apply()
+        prefs.edit { putString("file:$id", source.toString()) }
       } catch (_: SecurityException) {
         // platform: Some providers only grant access for the current session.
       }
@@ -114,7 +115,7 @@ fun ReaderDialog(
               R.string.reader_theme,
               {
                 mode = if (dark) ThemeMode.Light else ThemeMode.Dark
-                prefs.edit().putInt("mode", mode.ordinal).apply()
+                prefs.edit { putInt("mode", mode.ordinal) }
               },
             )
           }

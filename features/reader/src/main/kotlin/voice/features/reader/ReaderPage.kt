@@ -17,6 +17,7 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
 import voice.core.ui.R as Ui
 import voice.core.ui.bookText
 import voice.ebook.EbookText
@@ -64,7 +65,7 @@ internal fun ColumnScope.ReaderPage(
     follow = false
     index = next
   }
-  LaunchedEffect(index) { prefs.edit().putInt("page:$key", index).apply() }
+  LaunchedEffect(index) { prefs.edit { putInt("page:$key", index) } }
   LaunchedEffect(dragging) { if (dragging) follow = false }
   LaunchedEffect(active, follow, layout, selection) {
     if (!follow || active == null || !selection.collapsed) return@LaunchedEffect
@@ -94,7 +95,7 @@ internal fun ColumnScope.ReaderPage(
     }
     fun resize(delta: Int) {
       size += delta
-      prefs.edit().putInt("size", size).apply()
+      prefs.edit { putInt("size", size) }
     }
     ReaderIcon(Ui.drawable.ic_remove, R.string.reader_smaller, { resize(-2) }, size > 14)
     ReaderIcon(Ui.drawable.ic_add, R.string.reader_larger, { resize(2) }, size < 38)
@@ -133,13 +134,12 @@ internal fun ColumnScope.ReaderPage(
           cues.removeAll { it.time == time || (it.section == index && it.start == selection.min) }
           cues.add(Cue(time, index, selection.min, selection.max))
           cues.sortBy { it.time }
-          prefs
-            .edit()
-            .putStringSet(
+          prefs.edit {
+            putStringSet(
               "marks:$key",
               cues.map { "${it.time}:${it.section}:${it.start}:${it.end}" }.toSet(),
             )
-            .apply()
+          }
         },
       ) {
         Text(stringResource(R.string.reader_link))
