@@ -77,6 +77,7 @@ internal fun ColumnScope.ReaderPage(
   heard: List<ShownSentence> = emptyList(),
   download: ModelDownloadState? = null,
   cues: SnapshotStateList<Cue> = remember { prefs.marks(key) },
+  preparation: Preparation? = null,
 ) {
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {
@@ -208,6 +209,8 @@ internal fun ColumnScope.ReaderPage(
       Modifier.padding(top = 10.dp),
       style = MaterialTheme.typography.labelMedium,
     )
+  } else if (preparation?.done == false) {
+    PreparationRow(preparation)
   }
   if (menu) {
     SectionSheet(

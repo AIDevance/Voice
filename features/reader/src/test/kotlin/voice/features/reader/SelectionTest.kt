@@ -2,7 +2,10 @@ package voice.features.reader
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -83,6 +87,29 @@ class SelectionTest {
     assertEquals(mark, marks.markNear(900_000, 1, TextRange(15, 30)))
     assertEquals(mark, marks.markNear(120_000, 0, TextRange(0, 5)))
     assertEquals(null, marks.markNear(900_000, 0, TextRange(15, 30)))
+  }
+
+  @Test
+  fun thePreparationStartsAndPauses() {
+    val calls = mutableListOf<String>()
+    var state by mutableStateOf<WorkInfo.State?>(null)
+    compose.setContent {
+      VoiceTheme {
+        PreparationRow(
+          Preparation(0.34f, state, true, { calls += "start, charging $it" }, { calls += "pause" }),
+        )
+      }
+    }
+    compose
+      .onNodeWithText("Only while charging", useUnmergedTree = false)
+      .performSemanticsAction(SemanticsActions.OnClick)
+    compose
+      .onNodeWithText("Prepare the whole book")
+      .performSemanticsAction(SemanticsActions.OnClick)
+    compose.runOnIdle { state = WorkInfo.State.RUNNING }
+    val _ = compose.onNodeWithText("Prepared: 34%").assertExists()
+    compose.onNodeWithText("Pause").performSemanticsAction(SemanticsActions.OnClick)
+    assertEquals(listOf("start, charging false", "pause"), calls)
   }
 
   @Test

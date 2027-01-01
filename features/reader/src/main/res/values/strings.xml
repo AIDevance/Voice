@@ -19,6 +19,11 @@
   <string name="reader_model_connection">The download stopped. Check the connection and try again.</string>
   <string name="reader_model_wrong">The downloaded file is damaged. Try again.</string>
   <string name="reader_model_space">There is not enough space on the phone.</string>
+  <string name="reader_prepare">Prepare the whole book</string>
+  <string name="reader_prepare_charging">Only while charging</string>
+  <string name="reader_prepare_waits">Prepared: %1$d%%. Waits for the charger or the battery.</string>
+  <string name="reader_prepared">Prepared: %1$d%%</string>
+  <string name="reader_prepare_channel">Preparing the text of a book</string>
   <string name="reader_link">Link here</string>
   <string name="reader_unlink">Remove this link</string>
   <string name="reader_listen">Listen</string>

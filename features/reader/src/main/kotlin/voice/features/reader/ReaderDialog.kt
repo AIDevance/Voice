@@ -154,6 +154,7 @@ fun ReaderDialog(
                 heard,
                 download,
                 marks,
+                graph.rememberPreparation(id, prefs),
               )
             }
         }

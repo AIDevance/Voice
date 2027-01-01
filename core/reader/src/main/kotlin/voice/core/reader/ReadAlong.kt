@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -86,11 +88,8 @@ internal constructor(
   fun prepare(chapters: List<Chapter>, time: StateFlow<Long>): Flow<Float> = channelFlow {
     val recordings = chapters.recordings()
     val heard = sounds(chapters, recordings)
-    val length = recordings.sumOf { it.chapter.duration }.coerceAtLeast(1)
-    val progress = heard.map { sounds ->
-      100 * sounds.sumOf { it.toMs - it.fromMs } / length / 100f
-    }
-    val report = launch { progress.distinctUntilChanged().collect { send(it) } }
+    val progress = heard.progress(recordings)
+    val report = launch { progress.collect { send(it) } }
     reading
       .map { it != null && it != chapters }
       .distinctUntilChanged()
@@ -110,6 +109,18 @@ internal constructor(
       val _ = preparing.compareAndSet(chapters, null)
     }
     .flowOn(Dispatchers.Default)
+
+  fun progress(chapters: List<Chapter>): Flow<Float> = flow {
+    val recordings = chapters.recordings()
+    emitAll(sounds(chapters, recordings).progress(recordings))
+  }
+    .flowOn(Dispatchers.Default)
+
+  private fun Flow<List<HeardSound>>.progress(recordings: List<Recording>): Flow<Float> {
+    val length = recordings.sumOf { it.chapter.duration }.coerceAtLeast(1)
+    return map { sounds -> 100 * sounds.sumOf { it.toMs - it.fromMs } / length / 100f }
+      .distinctUntilChanged()
+  }
 
   private fun sounds(chapters: List<Chapter>, recordings: List<Recording>) =
     synchronized(sounds) {
