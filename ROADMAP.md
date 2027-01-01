@@ -73,6 +73,18 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 
 The first useful version is S1 to S4 with the panel of 2.4. S5 and S6 complete the requirements.
 
+## S8. Publication
+
+The app is a modified version of Voice under GPL-3.0. The first public version comes after S2.
+
+| Task | Depends on | Done when |
+| --- | --- | --- |
+| 8.1 README: a modified version of Voice by Paul Woitaschek, since when, what we added, the license, no connection with the author | 0.3 | A reader of the first screen knows all of this |
+| 8.2 The same in the app. Questions and error reports go to this repository. Own privacy text. The support screen says that the money goes to the author of Voice, or it is not there | 1.1 | No link in the app sends our users to the author of Voice by mistake |
+| 8.3 A list of everything taken from others: speech engine, model, fonts, libraries, each with its license | 2.3 | Each part of the APK is in the list |
+| 8.4 A release: a tag on the exact source, the signed APK, its SHA-256, the license, the list from 8.3, a link to the source | 1.3, 2.4, 8.1 to 8.3 | The APK from the link installs, and the tag builds the same version |
+| 8.5 A page with a description, screenshots and the download link, in English and Russian | 8.4 | The link on the page gives the released file |
+
 ## Later
 
 - A mark for each word instead of each sentence, if the phone is fast enough.
