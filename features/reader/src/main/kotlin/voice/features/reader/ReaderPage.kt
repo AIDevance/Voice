@@ -205,7 +205,9 @@ internal fun ColumnScope.ReaderPage(
     ModelDownloadRow(download)
   } else if (heard.isEmpty() && cues.isEmpty()) {
     Text(
-      stringResource(R.string.reader_hint),
+      stringResource(
+        if (download == null) R.string.reader_hint_no_engine else R.string.reader_hint,
+      ),
       Modifier.padding(top = 10.dp),
       style = MaterialTheme.typography.labelMedium,
     )

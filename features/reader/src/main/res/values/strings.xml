@@ -13,6 +13,7 @@
   <string name="reader_pause">Pause</string>
   <string name="reader_follow">Follow audio</string>
   <string name="reader_hint">The app is looking for this place in the book. You can also select text and link it to the audio.</string>
+  <string name="reader_hint_no_engine">This phone cannot find the place by itself. Select text and link it to the audio.</string>
   <string name="reader_model">The text can follow the voice in English books. The app listens on the phone, and nothing leaves it.</string>
   <string name="reader_model_download">Download speech model, %1$s</string>
   <string name="reader_model_progress">%1$s of %2$s</string>
