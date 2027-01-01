@@ -30,13 +30,13 @@
     <!-- Example address shown in the empty server address field. -->
     <string name="audiobookshelf.login.address.placeholder" translatable="false">audiobooks.example.com</string>
     <!-- Explains on the first step of connecting what an Audiobookshelf server brings: its books, and the listening position kept the same on all devices. -->
-    <string name="audiobookshelf.login.address.subtitle">Listen to the books on your own server. Voice keeps your place in step with your other devices.</string>
+    <string name="audiobookshelf.login.address.subtitle">Listen to the books on your own server. Voice Reader keeps your place in step with your other devices.</string>
     <!-- Title of the first step of connecting an Audiobookshelf server, a self-hosted audiobook server. Audiobookshelf is a product name. -->
     <string name="audiobookshelf.login.address.title">Connect Audiobookshelf</string>
     <!-- Primary action on the sign in step, signs in with the username and password. -->
     <string name="audiobookshelf.login.credentials.action">Sign in</string>
     <!-- Shown instead of the username and password when the server only allows signing in through single sign-on (OpenID). -->
-    <string name="audiobookshelf.login.credentials.no_password">This server only allows single sign-on, which Voice can\'t do yet. Ask whoever runs it to turn on signing in with a password.</string>
+    <string name="audiobookshelf.login.credentials.no_password">This server only allows single sign-on, which Voice Reader can\'t do yet. Ask whoever runs it to turn on signing in with a password.</string>
     <!-- Subtitle of the sign in step. %s is the address of the server, like audiobooks.example.com. -->
     <string name="audiobookshelf.login.credentials.subtitle">Use your account on %s.</string>
     <!-- Title of the step where the listener signs in to the Audiobookshelf server. -->
@@ -48,13 +48,13 @@
     <!-- Error under the password field when signing in failed for an unknown reason. -->
     <string name="audiobookshelf.login.error.failed">Signing in didn\'t work. Try again.</string>
     <!-- Error under the server address when nothing at that address answered like an Audiobookshelf server. Many servers are only reachable at home or over a VPN. -->
-    <string name="audiobookshelf.login.error.not_found">Voice can\'t reach an Audiobookshelf server there. Are you on the right network?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice Reader can\'t reach an Audiobookshelf server there. Are you on the right network?</string>
     <!-- Error under the server address when the server was installed, but its first setup in the web app isn't done. -->
     <string name="audiobookshelf.login.error.not_set_up">This server isn\'t set up yet. Finish the setup in its web app first.</string>
     <!-- Shown under the password when signing in again, after the server declined the stored login, with another account than before. Switching accounts takes a sign out first. -->
     <string name="audiobookshelf.login.error.other_account">That\'s another account. To switch accounts, sign out first.</string>
     <!-- Error under the server address when the server is too old. %s is the version the server runs, like 2.20.0. -->
-    <string name="audiobookshelf.login.error.too_old">Voice needs Audiobookshelf 2.26 or newer. This server runs %s.</string>
+    <string name="audiobookshelf.login.error.too_old">Voice Reader needs Audiobookshelf 2.26 or newer. This server runs %s.</string>
     <!-- Error under the password field when the server stopped answering while signing in. -->
     <string name="audiobookshelf.login.error.unreachable">The server stopped answering. Try again in a moment.</string>
     <!-- Primary action on the last step of connecting, adds the books of the chosen libraries to Voice's library. -->
@@ -321,15 +321,15 @@
     <!-- Tip on the add content screen after the listener answered that they can't find their audiobooks. Android 11 and newer don't allow picking the Download folder itself, only folders inside it. Download is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
     <string name="folder.add.help.download">Android doesn\'t let apps open the Download folder itself. Pick a folder inside it.</string>
     <!-- Tip on the add content screen after the listener answered that they have no audiobooks yet. LibriVox is a website with free public domain audiobooks. The name opens it, so keep it written as LibriVox. -->
-    <string name="folder.add.help.no_files">Voice plays audiobook files from your phone. LibriVox has thousands of free ones to download.</string>
+    <string name="folder.add.help.no_files">Voice Reader plays audiobook files from your phone. LibriVox has thousands of free ones to download.</string>
     <!-- Tip on the add content screen after the listener answered that their audiobooks are in another app. Audible and Spotify are app names, keep them. MP3 and M4B are file formats. -->
-    <string name="folder.add.help.other_app">Books from apps like Audible or Spotify only play in those apps. Voice plays audiobook files, like MP3 or M4B.</string>
+    <string name="folder.add.help.other_app">Books from apps like Audible or Spotify only play in those apps. Voice Reader plays audiobook files, like MP3 or M4B.</string>
     <!-- Text button on the card that asks "Didn't find your audiobooks?" on the add content screen. Opens a short survey in the browser about what kept the listener from adding audiobooks. -->
     <string name="folder.add.help.survey">Tell us more</string>
     <!-- Title of the tips on the add content screen, shown after the system folder picker was closed without a folder. Answer chips below it ask what's in the way. -->
     <string name="folder.add.help.title">Didn\'t find your audiobooks?</string>
     <!-- Text on the add content screen when the device has no system file picker, so tapping Choose a folder or Add a single file instead can't open anything. Happens on reduced Android builds like bike computers. Use the word Android uses for the system picker that opens files and folders. -->
-    <string name="folder.add.no_picker.message">Voice opens your audiobooks through Android\'s file picker. Without it, Voice can\'t open your folders or files.</string>
+    <string name="folder.add.no_picker.message">Voice Reader opens your audiobooks through Android\'s file picker. Without it, Voice Reader can\'t open your folders or files.</string>
     <!-- Title on the add content screen when the device has no system file picker, so tapping Choose a folder or Add a single file instead can't open anything. -->
     <string name="folder.add.no_picker.title">This device has no file picker</string>
     <!-- Subtitle on the add content screen. Explains that picking a folder works for one book as well as for a whole library. -->
@@ -519,7 +519,7 @@
     <!-- Title of the card on the library screen when no audiobooks were found, for example because the files were moved or deleted. -->
     <string name="library.empty.title">No audiobooks found</string>
     <!-- Message of the card on the library screen when no audiobooks were found. -->
-    <string name="library.empty.message">Voice can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
+    <string name="library.empty.message">Voice Reader can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
     <!-- Button on the library card shown when no audiobooks were found. Opens the audiobook folders screen. -->
     <string name="library.empty.action">Show folders</string>
     <!-- Message on the library screen when it has no books and no folders yet. Two buttons follow: Find free audio series and Choose a folder. -->
@@ -593,7 +593,7 @@
     <!-- Tag on a library search result that matched by its series. %s is the series, followed by the part, e.g. "Harry Potter 1". -->
     <string name="library.search.match.series">Series · %s</string>
     <!-- Hint below the audiobook folders button when the library search finds nothing. -->
-    <string name="library.search.no_results.folders_hint">Not on the list? Its folder may not be added to Voice yet.</string>
+    <string name="library.search.no_results.folders_hint">Not on the list? Its folder may not be added to Voice Reader yet.</string>
     <!-- Explanation when the library search finds nothing. Also shown in the library search before the listener types, when there are no recent searches. -->
     <string name="library.search.no_results.message">Search looks through titles, authors, narrators, series, genres and chapters.</string>
     <!-- Title when the library search finds nothing. %s is what was searched for. -->
@@ -640,7 +640,7 @@
     <!-- Button label for granting the storage permission workaround. -->
     <string name="library.storage_permission_bug.action">Grant permission</string>
     <!-- Message explaining why a storage permission workaround is needed. -->
-    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Voice to read your audiobooks.</string>
+    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Voice Reader to read your audiobooks.</string>
     <!-- Title for the card explaining a required storage permission workaround. -->
     <string name="library.storage_permission_bug.title">Permission required</string>
     <!-- Button on the card in the library that invites to a short survey, and on the card that asks for support after a finished book. Hides the card for good, it isn't offered again. -->
@@ -680,7 +680,7 @@
     <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before the one shown, when that is not the current year. Lowercase, it reads on from the time. -->
     <string name="listening_stats.change.more_year_before">more than the year before</string>
     <!-- Listening stats, All time: since when Voice counts the listening. Before that day, it didn't. %s is a date like "8 October 2026". -->
-    <string name="listening_stats.counts_since">Voice counts since %s.</string>
+    <string name="listening_stats.counts_since">Voice Reader counts since %s.</string>
     <!-- Listening stats: below the time listened in a year or in all time. %d is the number of days with listening. -->
     <plurals name="listening_stats.days">
         <item quantity="one">on %d day</item>
@@ -827,17 +827,17 @@
     <!-- Button label for leaving onboarding and starting playback. -->
     <string name="onboarding.completion.action.start_listening">Start Listening</string>
     <!-- Subtitle on the onboarding completion screen. -->
-    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Voice!</string>
+    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Voice Reader!</string>
     <!-- Title on the onboarding completion screen. -->
     <string name="onboarding.completion.title">You\'re All Set!</string>
     <!-- Subtitle on the onboarding explanation screen. Explains that the user picks a folder and sees the books found in it before adding them. -->
-    <string name="onboarding.explanation.subtitle.folder">Pick the folder with your audiobooks. Voice shows you the books it finds before adding them.</string>
+    <string name="onboarding.explanation.subtitle.folder">Pick the folder with your audiobooks. Voice Reader shows you the books it finds before adding them.</string>
     <!-- Title on the onboarding explanation screen. -->
     <string name="onboarding.explanation.title">Your Library, Your Way</string>
     <!-- Button label for starting the onboarding from the welcome screen. -->
     <string name="onboarding.welcome.action.start">Let\'s go</string>
     <!-- Subtitle on the onboarding welcome screen, the first thing a new listener reads. Says what Voice does for them: it plays the audiobook files on their phone, remembers where they stopped in every book, costs nothing, shows no ads and needs no account. -->
-    <string name="onboarding.welcome.subtitle">Voice plays the audiobooks on your phone and remembers your place in each one. Free, with no ads and no account.</string>
+    <string name="onboarding.welcome.subtitle">Voice Reader plays the audiobooks on your phone and remembers your place in each one. Free, with no ads and no account.</string>
     <!-- Title on the onboarding welcome screen, shown below the Voice app icon. Says that Voice is an app made just for listening to audiobooks. Title case in English; use the language's own capitalization. -->
     <string name="onboarding.welcome.title">Made for Your Audiobooks</string>
     <!-- Label for the playback action that skips forward. -->
@@ -873,9 +873,9 @@
     <!-- Message on the playback screen when the audio format is unsupported. -->
     <string name="playback.error.format">This audio format isn\'t supported.</string>
     <!-- Message on the playback screen when playback fails for an unknown reason. -->
-    <string name="playback.error.generic">Voice couldn\'t play this book.</string>
+    <string name="playback.error.generic">Voice Reader couldn\'t play this book.</string>
     <!-- Message on the playback screen when Voice cannot open the audio file. -->
-    <string name="playback.error.local_file">Voice can\'t open the audio file. Check if it\'s still there.</string>
+    <string name="playback.error.local_file">Voice Reader can\'t open the audio file. Check if it\'s still there.</string>
     <!-- Message on the playback screen when the connection fails. -->
     <string name="playback.error.network">Can\'t connect to the server. Check your internet connection.</string>
     <string name="playback.jump_back">Back to %1$s</string>
@@ -1130,7 +1130,7 @@
     <!-- Title for the setting that controls skip-forward and rewind duration. -->
     <string name="settings.playback.seek_time.title">Skip amount</string>
     <!-- Playful subtitle below the settings title. -->
-    <string name="settings.subtitle">Make Voice yours</string>
+    <string name="settings.subtitle">Make Voice Reader yours</string>
     <!-- Settings support row for opening the FAQ. -->
     <string name="settings.support.faq.title">FAQ</string>
     <!-- Settings support row for getting help. -->

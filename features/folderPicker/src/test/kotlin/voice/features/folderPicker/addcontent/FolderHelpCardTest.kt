@@ -19,7 +19,7 @@ class FolderHelpCardTest {
   @get:Rule val compose = createComposeRule()
 
   private val tip =
-    "Voice plays audiobook files from your phone. LibriVox has thousands of free ones to download."
+    "Voice Reader plays audiobook files from your phone. LibriVox has thousands of free ones to download."
   private var libriVoxClicks = 0
 
   @Test
