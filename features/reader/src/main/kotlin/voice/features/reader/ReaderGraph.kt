@@ -24,6 +24,7 @@ interface ReaderGraph {
   val books: BookRepository
   val readAlong: ReadAlong
   val speechModel: SpeechModelDownloader
+  val texts: ReaderTexts
 }
 
 @Composable

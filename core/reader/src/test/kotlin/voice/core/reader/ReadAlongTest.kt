@@ -131,6 +131,25 @@ class ReadAlongTest {
     assertEquals(1, most)
   }
 
+  @Test
+  fun `hears the sound ahead of the voice before the page opens, then frees the memory`() =
+    runBlocking {
+      val open = MutableStateFlow(0)
+      val readAlong =
+        ReadAlong(HeardFiles(folder.root), ::sound) {
+          open.value++
+          recognizer(close = { open.value-- }) {}
+        }
+      val player = launch { readAlong.hearNear(chapters, MutableStateFlow(0L)) }
+      val _ = readAlong.progress(chapters).first { it == 1f }
+      val _ = open.first { it == 0 }
+      read.clear()
+
+      assertEquals(sentence(70), shownAt(70 * SENTENCE_MS + PAUSE_MS, readAlong))
+      assertEquals(emptyList(), read)
+      player.cancel()
+    }
+
   private fun shownAt(timeMs: Long, readAlong: ReadAlong = readAlong()): String = runBlocking {
     time.value = timeMs
     val shown =

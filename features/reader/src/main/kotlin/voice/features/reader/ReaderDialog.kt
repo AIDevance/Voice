@@ -20,14 +20,11 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import voice.core.common.rootGraphAs
 import voice.core.speech.speechEngineWorks
 import voice.core.ui.R as Ui
 import voice.core.ui.ThemeMode
 import voice.core.ui.VoiceTheme
-import voice.ebook.DefaultEbookReader
 import voice.ebook.EbookText
 
 @Composable
@@ -41,6 +38,7 @@ fun ReaderDialog(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  val graph = remember { rootGraphAs<ReaderGraph>() }
   val prefs = remember { context.getSharedPreferences("reader", Context.MODE_PRIVATE) }
   var uri by rememberSaveable(id) { mutableStateOf(prefs.getString("file:$id", null)) }
   var book by remember { mutableStateOf<EbookText?>(null) }
@@ -61,11 +59,7 @@ fun ReaderDialog(
     failed = false
     book = null
     try {
-      book =
-        withContext(Dispatchers.IO) {
-          val stream = context.contentResolver.openInputStream(source) ?: error("No stream")
-          stream.use { DefaultEbookReader().read(it) }
-        }
+      book = graph.texts.read(source.toString(), again = generation > 0)
       try {
         context.contentResolver.takePersistableUriPermission(
           source,
@@ -140,7 +134,6 @@ fun ReaderDialog(
             Spacer(Modifier.weight(1f))
           } else
             key(uri, generation) {
-              val graph = remember { rootGraphAs<ReaderGraph>() }
               val download =
                 if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
               val marks = remember { prefs.marks("$id|$uri") }

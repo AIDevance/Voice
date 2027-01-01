@@ -56,6 +56,17 @@ class SelectionTest {
   }
 
   @Test
+  fun thePageOpensAtTheLastPlaceBeforeTheSearchEnds() {
+    prefs.edit().clear().putString("place:book", "100:1:0:5").commit()
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", 120, false, {}, {}) }
+      }
+    }
+    compose.onNodeWithText("Last.", substring = true).assertExists()
+  }
+
+  @Test
   fun aMarkOfTheListenerReachesTheSearchAndIsKept() {
     prefs.edit().clear().commit()
     val marks = prefs.marks("book")

@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -20,15 +19,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import voice.core.alignment.HeardWord
 import voice.core.data.Chapter
 import voice.core.logging.api.Logger
@@ -44,12 +41,12 @@ internal constructor(
   private val openRecognizer: suspend () -> SpeechRecognizer?,
 ) {
 
-  // perf: a second recognizer doubles the memory, so the page and the preparation take turns.
+  // perf: a second recognizer doubles the memory, so the works take turns.
   private val engine = Mutex()
-  private val reading = MutableStateFlow<List<Chapter>?>(null)
-  private val preparing = MutableStateFlow<List<Chapter>?>(null)
+  private val waiting = MutableStateFlow<List<List<Chapter>>>(emptyList())
   private val sounds =
     mutableMapOf<List<Chapter>, WeakReference<MutableStateFlow<List<HeardSound>>>>()
+  private var lastText: Pair<EbookText, BookSentences>? = null
 
   fun sentences(
     chapters: List<Chapter>,
@@ -57,17 +54,9 @@ internal constructor(
     time: StateFlow<Long>,
     marks: Flow<List<Mark>> = flowOf(emptyList()),
   ): Flow<List<ShownSentence>> = channelFlow {
-    val recordings = chapters.recordings()
-    val book = BookSentences(ebook)
-    val heard = sounds(chapters, recordings)
-    launch {
-      preparing
-        .map { it == chapters }
-        .distinctUntilChanged()
-        .collectLatest { prepared ->
-          if (!prepared) engine.withLock { hear(recordings, heard, time, whole = false) }
-        }
-    }
+    val book = bookSentences(ebook)
+    val heard = sounds(chapters, chapters.recordings())
+    launch { hearNear(chapters, time) }
     val words =
       combine(heard, time.map { it / STEP_MS * STEP_MS }.distinctUntilChanged()) { sounds, now ->
         sounds
@@ -78,24 +67,50 @@ internal constructor(
       send(book.find(around, known))
     }
   }
-    .onStart { reading.value = chapters }
-    .onCompletion {
-      val _ = reading.compareAndSet(chapters, null)
-    }
     .flowOn(Dispatchers.Default)
 
-  // product: the page of another book goes first, because someone looks at it now.
+  fun open(ebook: EbookText) {
+    val _ = bookSentences(ebook)
+  }
+
+  // perf: the index of a long book takes time, and the page opens many times.
+  private fun bookSentences(ebook: EbookText): BookSentences =
+    synchronized(engine) {
+      lastText?.takeIf { it.first === ebook }?.second
+        ?: BookSentences(ebook).also { lastText = ebook to it }
+    }
+
+  suspend fun hearNear(chapters: List<Chapter>, time: StateFlow<Long>) =
+    withContext(Dispatchers.Default) {
+      val recordings = chapters.recordings()
+      val heard = sounds(chapters, recordings)
+      val readable = recordings.toMutableList()
+      do {
+        val _ = time.first {
+          readable.nextGap(heard.value, it - BEFORE_MS, it + AHEAD_MS / 2) != null
+        }
+        waiting.update { it.plusElement(chapters) }
+        val open =
+          try {
+            engine.withLock { hear(readable, heard, time, whole = false) }
+          } finally {
+            waiting.update { it.minusElement(chapters) }
+          }
+      } while (open)
+    }
+
+  // product: another book that someone reads or hears now goes first.
   fun prepare(chapters: List<Chapter>, time: StateFlow<Long>): Flow<Float> = channelFlow {
     val recordings = chapters.recordings()
     val heard = sounds(chapters, recordings)
     val progress = heard.progress(recordings)
     val report = launch { progress.collect { send(it) } }
-    reading
-      .map { it != null && it != chapters }
+    waiting
+      .map { books -> books.any { it != chapters } }
       .distinctUntilChanged()
       .transformLatest { busy ->
         if (!busy) {
-          engine.withLock { hear(recordings, heard, time, whole = true) }
+          val _ = engine.withLock { hear(recordings.toMutableList(), heard, time, whole = true) }
           emit(Unit)
         }
       }
@@ -104,10 +119,6 @@ internal constructor(
     report.cancelAndJoin()
     send(progress.first())
   }
-    .onStart { preparing.value = chapters }
-    .onCompletion {
-      val _ = preparing.compareAndSet(chapters, null)
-    }
     .flowOn(Dispatchers.Default)
 
   fun progress(chapters: List<Chapter>): Flow<Float> = flow {
@@ -136,35 +147,36 @@ internal constructor(
     }
 
   private suspend fun hear(
-    recordings: List<Recording>,
+    readable: MutableList<Recording>,
     heard: MutableStateFlow<List<HeardSound>>,
     time: StateFlow<Long>,
     whole: Boolean,
-  ) {
-    openRecognizer()?.use { hear(recordings, heard, time, whole, it) }
+  ): Boolean {
+    fun next(): Gap? {
+      val now = time.value
+      return if (whole) {
+        readable.nextGap(heard.value, now - BEFORE_MS, Long.MAX_VALUE)
+          ?: readable.nextGap(heard.value, 0, Long.MAX_VALUE)
+      } else readable.nextGap(heard.value, now - BEFORE_MS, now + AHEAD_MS)
+    }
+    if (next() == null) return true
+    val recognizer = openRecognizer() ?: return false
+    recognizer.use { hear(readable, heard, it, ::next) }
+    return true
   }
 
   private suspend fun hear(
-    recordings: List<Recording>,
+    readable: MutableList<Recording>,
     heard: MutableStateFlow<List<HeardSound>>,
-    time: StateFlow<Long>,
-    whole: Boolean,
     recognizer: SpeechRecognizer,
+    next: () -> Gap?,
   ) {
-    val readable = recordings.toMutableList()
-    fun next(now: Long, ahead: Long): Gap? =
-      if (whole) {
-        readable.nextGap(heard.value, now - BEFORE_MS, Long.MAX_VALUE)
-          ?: readable.nextGap(heard.value, 0, Long.MAX_VALUE)
-      } else readable.nextGap(heard.value, now - BEFORE_MS, now + ahead)
     while (true) {
-      val gap =
-        if (whole) next(time.value, AHEAD_MS) ?: return
-        else time.mapNotNull { next(it, AHEAD_MS / 2) }.first()
+      val gap = next() ?: return
       try {
         hear(gap, heard, recognizer) { from ->
-          val next = next(time.value, AHEAD_MS)
-          next?.recording == gap.recording && next.fromMs in from..from + BEFORE_MS
+          val wanted = next()
+          wanted?.recording == gap.recording && wanted.fromMs in from..from + BEFORE_MS
         }
       } catch (e: CancellationException) {
         throw e
