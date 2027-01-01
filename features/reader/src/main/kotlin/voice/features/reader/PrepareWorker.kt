@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -39,6 +40,8 @@ class PrepareWorker(private val context: Context, parameters: WorkerParameters) 
   private suspend fun show(book: String, progress: Float) {
     try {
       setForeground(notification(book, progress))
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: IllegalStateException) {
       // platform: Android forbids this after a start in the background and after six hours in a day.
       // The work then goes on in pieces of ten minutes.
