@@ -27,13 +27,13 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 - Task 0.3. The plan is approved on 1 January 2027.
 - Tasks 1.1 and 1.2. The app has its own ID, name and icon color. Each run of the checks saves an APK.
 - Task 0.1. The unchanged fork passes every check, the smoke test included: [run 53000438119](https://github.com/shafed/Voice/actions/runs/53000438119).
-- Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53004158713](https://github.com/shafed/Voice/actions/runs/53004158713).
+- Task 0.2. Both ways reach the target of 95% on clean recordings: [run 53131356955](https://github.com/shafed/Voice/actions/runs/53131356955).
 
 | 1.34 hours, 664 sentences, a book of 54,109 words | Screen right | Median error of the start | Start within 0.3 s | Screen right with music and hiss |
 | --- | --- | --- | --- | --- |
-| A. Moonshine tiny, 29 MB | 99.4% | 0.56 s | 13% | 93.1% |
+| A. Moonshine tiny, 29 MB | 99.5% | 0.015 s | 82% | 92.8% |
 | A with the forced aligner, 77 MB | 99.6% | 0.025 s | 93% | not measured |
-| B. Small CTC model, 76 MB | 99.8% | 0.055 s | 97% | 97.6% |
+| B. Small CTC model, 76 MB | 99.8% | 0.055 s | 97% | 97.7% |
 
 - The seven Oz books in one text: each of the seven chapters found its own work. All 30-second samples were right.
   Of the 15-second samples none was wrong, and up to one in each chapter gave no answer.
@@ -43,13 +43,14 @@ We used `adb shell input` and `adb exec-out screencap -p` with a Narnia audioboo
 The CTC model learned from recordings of the same kind as these, so its numbers can be lower on other readers.
 The test with an own audiobook on the phone decides.
 
-Moonshine shows a sentence half a second early, because its words were spread over the silence around the speech too.
-The branch `task/alignment` spreads them over the loud places only. This is not measured yet.
+Moonshine showed a sentence half a second early in the first runs. Now its words go to the loud places only.
+One sentence in ten is still more than half a second early or late.
 
 ## In progress
 
 - Task 2.2: the matching code in Kotlin is in `:core:alignment`. Its own tests pass.
-  The comparison with the benchmark on real recordings is running.
+  The comparison with the benchmark on real recordings found one error, corrected in d26fcf3.
+  It is running again: [run 53134230407](https://github.com/shafed/Voice/actions/runs/53134230407).
 - Task 2.3: `:core:speech` cuts the sound at pauses and gives each word a time. The engine and the model are missing.
 - The branches `task/ebook-*` and `task/reader-*` with the screen wait for the fixes below.
 
@@ -86,7 +87,7 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 | Tasks are in ROADMAP.md, not in GitHub Issues | The repository owner chose this |
 | Own database next to the database of Voice | Migrations from upstream still apply |
 | The matching code is plain Kotlin without the speech engine | The model can change. Tests run without a phone |
-| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 93.1% |
+| First model: Moonshine tiny, the `en` package that AIDevance Recorder uses | The maintainers of the shared models chose it on 1 January 2027 for its quality and size. It reaches the target on clean recordings. With music and hiss it gave 92.8% |
 | The small CTC model stays the second choice behind the same interface | It is better in every case, but no other app uses it. We ask again if real books lose their place with Moonshine |
 | Speech engine: sherpa-onnx, inside the APK | It runs on Android without the internet, has an open license (Apache-2.0) and is already used on phones by AIDevance Recorder |
 
