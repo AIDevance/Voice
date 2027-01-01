@@ -88,7 +88,23 @@ Almost all of it is one library of 26.5 MB for `arm64-v8a`. The library for `x86
 
 ## In progress
 
-- Task 2.4: `:core:reader` joins the ebook, the speech engine and the position of the player. Branch `task/read-along`.
+### Task 2.4: the text follows the voice
+
+The code is written. It is done when it works with an own audiobook on the phone.
+
+- The reader offers the speech model and shows its size. Nothing downloads without a tap.
+- While the reader is open, `ReadAlong` in `:core:reader` hears the audiobook from 15 seconds before the player to 10 minutes after it.
+  It works only while the app is on the screen. It stops when 10 minutes are ready, and goes on when less than 5 minutes are left.
+- The app keeps the heard words of each audio file, so it hears each place once. A changed audio file starts again.
+- The reader marks the sentence of the book that the voice reads. If the app does not find the place, it marks nothing.
+- "Listen" on selected text goes to its sound, if the app has heard this place.
+- Marks made by hand work as before, but only where the app finds no sentence. Corrections by hand are task 3.3.
+
+Limits for now:
+
+- After a jump to another place the text comes some seconds later. We will measure it on the phone.
+- A download stops when the person closes the reader. The next tap goes on from the same place.
+- Audiobooks that play from a server have no file on the phone, so their text does not follow.
 
 ## Findings of the first review
 
@@ -101,10 +117,9 @@ Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no pho
 | `task/ebook-epub` | Two headings in a row, such as "Chapter One" and its name, make two sections. The first has no text. The titles in the table of contents are not used. | Code reading | Fixed. The sections come from the table of contents |
 | `task/reader-screen`, `task/reader-selection`, `task/reader-actions` | Lint stops on one unused string, `reader_sections`. Everything else in these runs passed, only the smoke test was skipped. | [Run 53030361436](https://github.com/shafed/Voice/actions/runs/53030361436) | Fixed |
 | `task/reader-screen` | The section menu builds every entry at once, and one text field holds a whole section. This can be slow in a large book. | Code reading. Measure it on the phone | The menu is a list that builds only what it shows. The text field is open |
-| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading | Open, task 2.4 |
+| `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 3.3 moves them to `:core:reader` and counts from the start of the audio file. | Code reading | Open, task 3.3. The heard words already count from the start of the file |
 
-Tests for the first two findings are in the branch `check/ebook-text`. All five fail on `task/ebook-fb2`
-and confirm both findings: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
+Five tests for the first two findings fail on `task/ebook-fb2` and confirm both: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
 They also show that “Is it safe?” and its "asked Lucy." become two sentences. This is fixed too.
 
 ## Not verified
@@ -131,6 +146,6 @@ They also show that “Is it safe?” and its "asked Lucy." become two sentences
 
 ## Next
 
-1. Task 2.4, then a test with an own audiobook on the phone.
+1. A test of task 2.4 with an own audiobook on the phone.
 2. A signing key, see above.
 3. Tasks 8.1 to 8.3, then the first release.
