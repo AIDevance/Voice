@@ -59,7 +59,9 @@ Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no pho
 | `task/reader-screen` | Links and marks are in the preferences of the app, and a mark counts from the start of the whole audiobook. Good for now. Task 2.4 moves them to `:core:reader` and counts from the start of the audio file. | Code reading |
 | `task/reader-identity` | `.agents/skills/emulator/SKILL.md` still names the old application ID in three commands. | Search |
 
-Tests for the first two findings are in the branch `check/ebook-text`. The first run started on 1 January 2027.
+Tests for the first two findings are in the branch `check/ebook-text`. All five fail on `task/ebook-fb2`
+and confirm both findings: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
+They also show that “Is it safe?” and its "asked Lucy." become two sentences.
 
 ## Not verified
 
