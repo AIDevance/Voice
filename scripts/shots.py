@@ -1,6 +1,6 @@
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET, zipfile
 from xml.sax.saxutils import escape, quoteattr
-PKG = "io.github.shafed.voicereader"
+PKG = "com.aidevance.voicereader"
 EMU = ".agents/skills/emulator/scripts/emulator.ts"
 os.makedirs("shots", exist_ok=True)
 
@@ -34,8 +34,12 @@ def tap(p, wait=20):
         time.sleep(1)
     log("NOT FOUND", p, texts()[:40]); return False
 def heard():
-    out = adb("shell", f"run-as {PKG} sh -c 'cat no_backup/heard/* 2>/dev/null'").decode(errors="replace")
+    out = adb("shell", f"cat /data/data/{PKG}/no_backup/heard/* 2>/dev/null").decode(errors="replace")
     return sum(int(b) - int(a) for a, b in re.findall(r"(?m)^(\d+) (\d+)", out)) // 1000
+def openbook():
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
+    if find("^Close reader$"): return
+    if not find("^Read along$"): tap("Wonderful Wizard"); time.sleep(3)
 
 sh("mkdir", "-p", "oz")
 for i in range(1, 7):
@@ -55,7 +59,9 @@ book = [l.rsplit(" | ", 1)[1] for l in books.splitlines() if "Oz" in l][0]
 adb("shell", "am", "force-stop", PKG)
 prefs = f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name={quoteattr("file:" + book)}>file:///data/user/0/{PKG}/files/oz.epub</string></map>'
 adb("shell", f"run-as {PKG} sh -c 'cat > shared_prefs/reader.xml'", data=prefs.encode())
-sh(EMU, "open", "BookOverview", '{"type":"Playback","bookId":"%s"}' % book); time.sleep(4); shot("2-player")
+for l in adb("install", "-r", "app/build/outputs/apk/foss/release/app-foss-release.apk").decode().splitlines(): log(l)
+log(adb("shell", "dumpsys", "package", PKG).decode().count("DEBUGGABLE"), "debuggable flags"); log(adb("root")); time.sleep(3); adb("wait-for-device")
+openbook(); time.sleep(4); shot("2-player")
 ok = tap("^Read along$"); time.sleep(6); shot("3-text"); log(texts()[:25])
 tap("^Download speech model")
 for _ in range(60):
@@ -69,7 +75,7 @@ if t:
     x, y = (a + c) // 2, 1000
     adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900"); time.sleep(2); shot("6-selection"); log(texts()[-12:])
     tap("^Actions$"); shot("7-actions"); tap("^Ask an AI$"); shot("8-ask")
-sh(EMU, "open", "BookOverview", '{"type":"Playback","bookId":"%s"}' % book); time.sleep(4); tap("^Read along$"); time.sleep(5)
+openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5)
 tap("^Only while charging$"); tap("^Prepare the whole book$"); time.sleep(2); tap("^Allow$", 6); time.sleep(8); shot("9-prepare"); log(texts()[-12:])
 before = heard(); start = time.time()
 adb("shell", "input", "keyevent", "HOME"); time.sleep(60); after = heard()
@@ -79,6 +85,6 @@ adb("shell", "cmd statusbar expand-notifications"); time.sleep(3); shot("10-noti
 adb("shell", "am", "kill", PKG); time.sleep(3)
 tap("^Pause$", 8); time.sleep(4); a = heard(); time.sleep(15); log("AFTER PAUSE", a, "->", heard())
 adb("shell", "cmd statusbar collapse")
-sh(EMU, "open", "BookOverview", '{"type":"Playback","bookId":"%s"}' % book); time.sleep(4); tap("^Read along$"); time.sleep(5); tap("^Prepare the whole book$"); time.sleep(20)
+openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5); tap("^Prepare the whole book$"); time.sleep(20)
 a = heard(); adb("shell", "am", "crash", PKG); time.sleep(40); log("AFTER CRASH", a, "->", heard()); shot("11-after-crash")
 log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:6000])

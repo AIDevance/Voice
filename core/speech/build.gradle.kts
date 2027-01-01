@@ -74,7 +74,7 @@ androidComponents {
       phoneEngine,
       UnpackSpeechEngine::libraries,
     )
-    if (variant.buildType == "debug") {
+    if (variant.name.isNotEmpty()) {
       variant.sources.jniLibs?.addGeneratedSourceDirectory(
         emulatorEngine,
         UnpackSpeechEngine::libraries,

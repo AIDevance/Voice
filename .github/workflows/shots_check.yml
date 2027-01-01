@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build_setup
       - name: Build
-        run: ./gradlew :app:assembleFossDebug
+        run: ./gradlew :app:assembleFossDebug :app:assembleFossRelease
       - name: Install Trailblaze
         env:
           GH_TOKEN: ${{ github.token }}
