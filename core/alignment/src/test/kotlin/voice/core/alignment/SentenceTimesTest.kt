@@ -97,10 +97,9 @@ class SentenceTimesTest {
   @Test
   fun aPlaceSetByHandIsStrongerThanTheSearch() {
     val work = works.first()
-    val edition =
-      work.map { text ->
-        text.split(' ').joinToString(" ") { if (random.nextDouble() < 0.25) word() else it }
-      }
+    val edition = work.map { text ->
+      text.split(' ').joinToString(" ") { if (random.nextDouble() < 0.25) word() else it }
+    }
     val book = BookIndex(work + edition)
     val reading = read(20..100, work)
     assertTrue(book.sentenceTimes(reading.heard).all { it.sentence < work.size })

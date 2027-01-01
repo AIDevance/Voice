@@ -51,13 +51,13 @@ class BookIndex(sentences: List<String>) {
     }
     val highest = joined.values.max()
     // product: a place set by hand tells which copy of the same text the voice reads.
-    val equal = if (expected == null) emptySet() else joined.filterValues { it >= 0.8 * highest }.keys
+    val equal =
+      if (expected == null) emptySet() else joined.filterValues { it >= 0.8 * highest }.keys
     val best =
       if (expected == null) joined.maxBy { it.value }.key
       else equal.minBy { abs(it * BUCKET - expected) }
     val score = joined.getValue(best)
-    val second =
-      joined.filterKeys { abs(it - best) > 10 && it !in equal }.values.maxOrNull() ?: 0.0
+    val second = joined.filterKeys { abs(it - best) > 10 && it !in equal }.values.maxOrNull() ?: 0.0
     return Place(
       word = best * BUCKET,
       share = score / (heard.size - PHRASE + 1),
