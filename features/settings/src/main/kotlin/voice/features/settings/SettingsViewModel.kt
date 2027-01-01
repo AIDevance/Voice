@@ -324,6 +324,10 @@ class SettingsViewModel(
     navigator.goTo(Destination.Website(FeedbackLinks.FAQ))
   }
 
+  override fun openSource() {
+    navigator.goTo(Destination.Website(FeedbackLinks.SOURCE))
+  }
+
   override fun openSupportVoice() {
     analytics.event("support_open", mapOf("from" to "settings"))
     navigator.goTo(Destination.SupportVoice)

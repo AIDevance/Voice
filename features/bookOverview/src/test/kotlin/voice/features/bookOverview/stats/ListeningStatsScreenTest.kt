@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -26,7 +25,6 @@ import java.time.LocalDate
 import java.time.Month
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -308,7 +306,7 @@ class ListeningStatsScreenTest {
       ),
     )
 
-    compose.onNodeWithText("Support development").performScrollTo()
+    compose.onNodeWithText("Ulysses").performScrollTo()
     compose.onNodeWithText("Books finished").assertIsDisplayed()
     compose.onNodeWithText("3").assertIsDisplayed()
     listOf("Dune", "Emma", "Ulysses").forEach {
@@ -317,22 +315,10 @@ class ListeningStatsScreenTest {
   }
 
   @Test
-  fun `a week with listening, not a supporter, scroll to the end, the support line below the finished books`() {
+  fun `a week with listening, not a supporter, open the week, nobody asks for money`() {
     setContent(week)
 
-    val support = compose.onNodeWithText("Support development").performScrollTo()
-    compose.onNodeWithText("Keeps Voice free and ad-free").assertIsDisplayed()
-    val book = compose.onNodeWithText("Dune").getBoundsInRoot()
-    assertTrue(support.getBoundsInRoot().top > book.bottom)
-  }
-
-  @Test
-  fun `a week with listening and no finished book, scroll to the end, the support line below the tiles`() {
-    setContent(week.copy(finished = emptyList()))
-
-    val support = compose.onNodeWithText("Support development").performScrollTo()
-    val tile = compose.onNodeWithText("Books finished").getBoundsInRoot()
-    assertTrue(support.getBoundsInRoot().top > tile.bottom)
+    compose.onNodeWithText("Support development").assertDoesNotExist()
   }
 
   @Test

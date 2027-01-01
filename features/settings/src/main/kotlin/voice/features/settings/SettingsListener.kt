@@ -36,6 +36,8 @@ interface SettingsListener {
 
   fun openFaq()
 
+  fun openSource()
+
   fun openSupportVoice()
 
   fun setAutoSleepTimer(checked: Boolean)
@@ -90,6 +92,8 @@ interface SettingsListener {
         override fun openBugReport() {}
 
         override fun openFaq() {}
+
+        override fun openSource() {}
 
         override fun openSupportVoice() {}
 

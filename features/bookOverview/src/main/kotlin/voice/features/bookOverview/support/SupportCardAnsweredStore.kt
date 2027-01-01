@@ -16,6 +16,8 @@ class SupportCardAnsweredStore(store: Store<Boolean>) : Store<Boolean> by store 
   constructor(
     factory: StoreFactory,
   ) : this(
-    factory.boolean("supportCardAnswered", defaultValue = false),
+    // product: the letter comes from the author of Voice, who does not make this version, so nobody
+    // gets it.
+    factory.boolean("supportCardAnswered", defaultValue = true),
   )
 }

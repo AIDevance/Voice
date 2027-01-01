@@ -1,14 +1,12 @@
 # Contributing
 
-Thanks for wanting to help with Voice!
+Voice Reader is a modified version of [Voice](https://github.com/PaulWoitaschek/Voice) by Paul Woitaschek.
 
-- **Found a bug?** [Open a bug report](https://github.com/PaulWoitaschek/Voice/issues/new?template=bug.yml) with steps to reproduce.
-- **Have an idea?** [Open a feature request](https://github.com/PaulWoitaschek/Voice/discussions/new?category=ideas). Describe the problem you want solved, not only the solution.
+- **You found an error in Voice Reader?** [Write a report](https://github.com/AIDevance/Voice/issues/new?template=bug.yml) with the steps to see it again.
+- **You have an idea?** [Write it here](https://github.com/AIDevance/Voice/issues/new). Describe the problem first, then the solution.
 
-Search the existing [issues](https://github.com/PaulWoitaschek/Voice/issues) and [discussions](https://github.com/PaulWoitaschek/Voice/discussions) first and upvote what's already there.
+Look at the [open reports](https://github.com/AIDevance/Voice/issues) before you write a new one.
 
-## Pull requests
+Do not send reports about Voice Reader to the author of Voice. If the same error is in Voice without our changes, report it there by the rules of that project.
 
-Pull requests only on request. I don't have the time to review outside code, and it's fairer to say so than to let pull requests go stale.
-
-If I asked for one in an issue or discussion, link to my request in the pull request. I close the others without review.
+Rules for the code are in [AGENTS.md](AGENTS.md).

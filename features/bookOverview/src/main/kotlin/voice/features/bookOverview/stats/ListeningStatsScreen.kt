@@ -174,7 +174,10 @@ internal fun ListeningStatsScreen(
           viewState.wideFact?.let { WideFactTile(it, onBookClick) }
           SmallFactTiles(viewState.smallFacts, viewState.period.kind, viewState.current)
           Shelf(viewState.finished, viewState.period.kind, onBookClick)
-          SupportLine(viewState.supporterBadge, onSupportClick)
+          // product: only Google Play takes money, and this version is not there.
+          if (viewState.supporterBadge != null) {
+            SupportLine(viewState.supporterBadge, onSupportClick)
+          }
         }
         Spacer(Modifier.height(16.dp))
       }

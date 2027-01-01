@@ -30,6 +30,7 @@ Voice Reader installs next to Voice and does not touch its data.
 ## License
 
 Voice Reader has the license of Voice, the [GNU GPLv3](LICENSE.md), and comes without a warranty.
+The parts made by others and their licenses are in [THIRD-PARTY.md](THIRD-PARTY.md). What leaves your phone is in [PRIVACY.md](PRIVACY.md).
 You may use, study, change and share it under the same license.
 
 The author of Voice accepts support on [Ko-fi](https://ko-fi.com/paul_voice). This money goes to the author, not to us.

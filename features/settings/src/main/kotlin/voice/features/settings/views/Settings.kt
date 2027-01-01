@@ -159,13 +159,16 @@ private fun LazyListScope.sections(
       onUseGridChange = listener::setUseGrid,
     )
   }
-  section("support") { modifier ->
-    SupportCard(
-      modifier = modifier,
-      badge = viewState.supporterBadge,
-      supporterSince = viewState.supporterSince,
-      onClick = listener::openSupportVoice,
-    )
+  // product: only Google Play takes money, and this version is not there.
+  if (viewState.supporterBadge != null) {
+    section("support") { modifier ->
+      SupportCard(
+        modifier = modifier,
+        badge = viewState.supporterBadge,
+        supporterSince = viewState.supporterSince,
+        onClick = listener::openSupportVoice,
+      )
+    }
   }
   section("appearance") { modifier ->
     AppearanceSection(
@@ -222,6 +225,7 @@ private fun LazyListScope.sections(
       appVersion = viewState.appVersion,
       confetti = confetti,
       onClick = listener::onAppVersionClick,
+      onSourceClick = listener::openSource,
     )
   }
   if (viewState.showDeveloperMenu) {

@@ -5,12 +5,14 @@ import androidx.core.net.toUri
 
 object FeedbackLinks {
 
-  const val QUESTIONS = "https://github.com/PaulWoitaschek/Voice/discussions/categories/q-a"
-  const val IDEAS = "https://github.com/PaulWoitaschek/Voice/discussions/categories/ideas"
-  const val FAQ = "https://voice.woitaschek.de/faq/"
+  const val SOURCE = "https://github.com/AIDevance/Voice"
+  const val PRIVACY = "$SOURCE/blob/main/PRIVACY.md"
+  const val QUESTIONS = "$SOURCE/issues"
+  const val IDEAS = "$SOURCE/issues/new"
+  const val FAQ = "$SOURCE#readme"
 
   fun bugReport(versionName: String): String {
-    return "https://github.com/PaulWoitaschek/Voice/issues/new"
+    return IDEAS
       .toUri()
       .buildUpon()
       .appendQueryParameter("template", "bug.yml")

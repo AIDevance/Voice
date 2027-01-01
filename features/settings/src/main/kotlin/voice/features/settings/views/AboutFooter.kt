@@ -21,6 +21,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import voice.core.strings.R as StringsR
@@ -38,12 +40,14 @@ import voice.core.ui.ConfettiState
 import voice.core.ui.R as UiR
 import voice.core.ui.drawConfetti
 import voice.core.ui.rememberAnimationClock
+import voice.features.settings.R
 
 @Composable
 internal fun AboutFooter(
   appVersion: String,
   confetti: ConfettiState,
   onClick: () -> Unit,
+  onSourceClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val clock = rememberAnimationClock(running = true)
@@ -128,5 +132,13 @@ internal fun AboutFooter(
         color = LocalContentColor.current.copy(alpha = 0.7F),
       )
     }
+    Text(
+      modifier = Modifier.padding(horizontal = 24.dp),
+      text = stringResource(R.string.about_origin),
+      style = MaterialTheme.typography.bodySmall,
+      color = LocalContentColor.current.copy(alpha = 0.7F),
+      textAlign = TextAlign.Center,
+    )
+    TextButton(onClick = onSourceClick) { Text(stringResource(R.string.about_source)) }
   }
 }
