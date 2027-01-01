@@ -129,6 +129,10 @@ interface EbookReader {
 - `text` has the white space that a browser shows. A line break or several spaces in the file are one space. `br`, `pre` and verse keep their lines.
 - `sentences` are character ranges in `text`. They touch each other and cover the whole `text`.
 - A short form before a name, such as "Mr." or an initial, does not end a sentence.
+- A sentence does not end before a small letter, so speech stays with its verb: “Is it safe?” asked Lucy.
+- In a verse, a line that starts with a capital letter is a sentence.
+- The sections of an EPUB come from its table of contents. Without a usable table, each heading starts a section.
+- A part that holds only chapters is a section without paragraphs.
 - A place in a book is `(section, paragraph, character)`. It stays valid as long as the file does not change.
 - Scripts, styles, page numbers and the table of contents are not text. Footnotes are not a part of the paragraph that refers to them.
 
