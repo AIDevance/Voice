@@ -181,6 +181,15 @@ Limits for now:
   Unit tests: two equal works, another edition of the same text, a mark in the second part while the voice reads the first.
 - 3.3, page: the reader gives the marks of "Link here" to `ReadAlong`, and a new mark moves the page at once. "Remove this link" takes a wrong mark away. Still open: test a correction on the phone.
 
+### Stage S4: work in the background
+
+- 4.1: `ReadAlong.prepare` hears the whole audiobook. It starts at the current place, goes on to the end, then does the beginning.
+  The page and the preparation share the words and use one recognizer. Unit tests: the order, and a stop in the middle loses at most one piece.
+  We repeated the tests 15 times without a failure ([run 53153374830](https://github.com/AIDevance/Voice/actions/runs/53153374830)).
+- 4.2: a button "Prepare the whole book" with the progress, a pause and "Only while charging". WorkManager continues the work after a restart.
+  The notification has a pause button too. Tests cover the row of the reader only. Nobody ran the work in the background on a device yet.
+- 4.3, still open: the work does not look at the heat and the free memory of the phone.
+
 ## Findings of the first review
 
 Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no phone and did not build the app.

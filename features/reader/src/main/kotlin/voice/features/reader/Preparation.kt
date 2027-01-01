@@ -52,21 +52,19 @@ internal fun ReaderGraph.rememberPreparation(
   prefs: SharedPreferences,
 ): Preparation {
   val context = LocalContext.current
-  val progress by
-    remember {
-        flow {
-          val chapters = books.get(BookId(audiobook))?.chapters.orEmpty()
-          emitAll(readAlong.progress(chapters))
-        }
-      }
-      .collectAsStateWithLifecycle(0f)
-  val state by
-    remember {
-        PrepareWorker.states(context).map { works ->
-          works.lastOrNull { audiobook in it.tags }?.state
-        }
-      }
-      .collectAsStateWithLifecycle(null)
+  val progress by remember {
+    flow {
+      val chapters = books.get(BookId(audiobook))?.chapters.orEmpty()
+      emitAll(readAlong.progress(chapters))
+    }
+  }
+    .collectAsStateWithLifecycle(0f)
+  val state by remember {
+    PrepareWorker.states(context).map { works ->
+      works.lastOrNull { audiobook in it.tags }?.state
+    }
+  }
+    .collectAsStateWithLifecycle(null)
   var onlyCharging by remember { mutableStateOf(prefs.getBoolean("charging", true)) }
   val askToNotify = rememberLauncherForActivityResult(RequestPermission()) {}
   return Preparation(

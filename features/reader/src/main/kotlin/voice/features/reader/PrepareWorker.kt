@@ -31,7 +31,9 @@ class PrepareWorker(private val context: Context, parameters: WorkerParameters) 
     val id = BookId(inputData.getString(BOOK).orEmpty())
     val book = graph.books.get(id) ?: return@coroutineScope Result.failure()
     val time = MutableStateFlow(book.position)
-    val player = launch { graph.books.flow(id).collect { if (it != null) time.value = it.position } }
+    val player = launch {
+      graph.books.flow(id).collect { if (it != null) time.value = it.position }
+    }
     graph.readAlong.prepare(book.chapters, time).collect { show(book.name, it) }
     player.cancel()
     Result.success()
@@ -43,7 +45,8 @@ class PrepareWorker(private val context: Context, parameters: WorkerParameters) 
     } catch (e: CancellationException) {
       throw e
     } catch (e: IllegalStateException) {
-      // platform: Android forbids this after a start in the background and after six hours in a day.
+      // platform: Android forbids this after a start in the background and after six hours in a
+      // day.
       // The work then goes on in pieces of ten minutes.
       Logger.w(e, "The preparation runs without a notification")
     }
