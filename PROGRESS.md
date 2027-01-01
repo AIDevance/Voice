@@ -66,7 +66,8 @@ Tests for the first two findings are in the branch `check/ebook-text`. They did 
 
 ## Needed from the repository owner
 
-- GitHub Actions is switched off in the repository since 1 January 2027. Without it no check runs and no APK is built.
+- Since 1 January 2027 GitHub answers "Actions has been disabled for this repository", although the settings allow it. Ask GitHub Support.
+  Until then no check runs there and no APK is built.
 - A signing key as a repository secret, before the first APK for daily use. Without it a new APK cannot install over the old one.
 
 ## Decisions
