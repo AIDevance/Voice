@@ -191,7 +191,8 @@ Limits for now:
 - Emulator, Android 16, a book of 56 minutes: [run 53156400285](https://github.com/AIDevance/Voice/actions/runs/53156400285).
   With the app in the background, 60 seconds of work prepared 934 seconds of sound. After "Pause" in the notification
   the number did not change in 20 seconds. After a forced crash the work continued by itself: 1996 to 2447 seconds in
-  40 seconds. Not checked on a phone.
+  40 seconds. The release build does the same: 1086 seconds of sound in 60 seconds
+  ([run 53162008868](https://github.com/AIDevance/Voice/actions/runs/53162008868)). Not checked on a phone.
 - The first emulator run stopped the app: the speech engine is in the APK for 64-bit ARM only. Now the app on another
   processor says that it cannot find the place by itself. We did not run this case after the fix.
 - 4.3, still open: the work does not look at the heat and the free memory of the phone.
