@@ -235,12 +235,14 @@ The candidate is b9f78f9. The tester installed the signed APK. Remarks, all on `
 - Speech recognition in the release APK on a phone. We tested the debug APK.
 - A start in the middle of an MP3 file with a variable bit rate. Android can guess the time there, and the player can guess another one.
 
-## Needed from the repository owner
+## Releases
 
-- The first signed APK. AIDevance signs the releases with its own key (decision of 1 January 2027). The workflow "Release candidate" makes the
-  files for it: the APK without a signature, the source, the license files and their SHA-256. The application ID is
-  `com.aidevance.voicereader` from the first release on. The test builds have another ID, so the release installs next to
-  them and does not take their library.
+- **1.0.0, 2 January 2027:** build 5482194 from 383acf7, [release](https://github.com/AIDevance/Voice/releases/tag/voice-reader-1.0.0),
+  [page](https://aidevance.github.io/voice-reader/). The public file has the SHA-256 of the signed APK.
+
+AIDevance signs the releases with its own key (decision of 1 January 2027). The workflow "Release candidate" makes the files for it:
+the APK without a signature, the source, the license files and their SHA-256. The application ID is `com.aidevance.voicereader`.
+The test builds have another ID, so a release installs next to them and does not take their library.
 
 ## Decisions
 
@@ -256,5 +258,5 @@ The candidate is b9f78f9. The tester installed the signed APK. Remarks, all on `
 ## Next
 
 1. Check the chapter change on the phone again and compare ten positions with the audio.
-2. The first signed APK, see above.
-3. Turn on Issues, then the first release (8.4).
+2. Measure heat, memory and battery use on a phone (4.3).
+3. Offer our additions to the author of Voice (8.6).

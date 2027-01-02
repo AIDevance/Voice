@@ -9,7 +9,9 @@ You did not understand a phrase? Open the text, read the sentence, translate it,
 > We change it since 31 December 2026. Paul Woitaschek did not make this version and gives no support for it.
 > If you need only an audiobook player, [install Voice](https://voice.woitaschek.de/#download).
 
-**There is no release yet.** The state of the work is in [PROGRESS.md](PROGRESS.md).
+**[Download Voice Reader for Android](https://github.com/AIDevance/Voice/releases/latest)**, for Android 9 or later. [The page of the app](https://aidevance.github.io/voice-reader/) has pictures and the first steps.
+
+The search for the place needs a phone with a 64-bit ARM processor, which most phones have.
 
 ## What we added
 
