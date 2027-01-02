@@ -82,6 +82,7 @@ internal fun ColumnScope.ReaderPage(
   download: ModelDownloadState? = null,
   cues: SnapshotStateList<Cue> = remember { prefs.marks(key) },
   preparation: Preparation? = null,
+  chapters: List<Long> = emptyList(),
 ) {
   var size by remember { mutableIntStateOf(prefs.getInt("size", 20)) }
   var index by remember {
@@ -94,11 +95,25 @@ internal fun ColumnScope.ReaderPage(
     if (heard.isEmpty()) cues.lastOrNull { it.time <= time && it.section in book.sections.indices }
     else heard.lastOrNull { time in it.startMs until it.endMs }?.cue()
   var spoken by remember { mutableStateOf(prefs.getString("place:$key", null)?.toCue()) }
+  val guess = remember { PlaceGuess(book) }
+  var pace by remember {
+    mutableFloatStateOf(prefs.getFloat("pace:$key", PlaceGuess.DEFAULT_PACE))
+  }
   LaunchedEffect(active) {
     if (active != null) {
       spoken = active
-      prefs.edit { putString("place:$key", active.toText()) }
+      pace = guess.pace(heard) ?: pace
+      prefs.edit {
+        putString("place:$key", active.toText())
+        putFloat("pace:$key", pace)
+      }
     }
+  }
+  var last by remember { mutableLongStateOf(time) }
+  var landed by remember { mutableLongStateOf(time) }
+  LaunchedEffect(time) {
+    if (abs(time - last) >= NEAR_MARK_MS) landed = time
+    last = time
   }
   val shown =
     active
@@ -107,6 +122,16 @@ internal fun ColumnScope.ReaderPage(
       ?: spoken?.takeIf {
         heard.isEmpty() && abs(it.time - time) < NEAR_MARK_MS && it.section in book.sections.indices
       }
+      ?: remember(landed, spoken, chapters) {
+          spoken
+            ?.takeIf { it.section in book.sections.indices }
+            ?.let { guess.place(it, landed, pace, chapters) }
+        }
+        // ux: without a result the page waits for the listener and does not run away.
+        ?.takeIf {
+          abs(time - landed) < NEAR_MARK_MS &&
+            heard.none { sentence -> abs(sentence.startMs - time) < NEAR_MARK_MS }
+        }
   val section = book.sections[index]
   val text =
     remember(index) {

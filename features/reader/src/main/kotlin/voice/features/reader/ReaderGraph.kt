@@ -3,6 +3,7 @@ package voice.features.reader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,3 +47,15 @@ internal fun ReaderGraph.rememberSentences(
     }
     .collectAsStateWithLifecycle(emptyList())
 }
+
+@Composable
+internal fun ReaderGraph.rememberChapterStarts(audiobook: String): State<List<Long>> =
+  produceState(emptyList(), audiobook) {
+    var start = 0L
+    value =
+      books.get(BookId(audiobook))?.chapters.orEmpty().flatMap { chapter ->
+        val from = start
+        start += chapter.duration
+        chapter.chapterMarks.map { from + it.startMs }
+      }
+  }

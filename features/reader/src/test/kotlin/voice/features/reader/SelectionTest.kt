@@ -67,6 +67,20 @@ class SelectionTest {
   }
 
   @Test
+  fun aJumpMovesThePageBeforeTheSearchEnds() {
+    prefs.edit().clear().putString("place:book", "100:0:0:5").commit()
+    val time = mutableLongStateOf(100)
+    compose.setContent {
+      VoiceTheme {
+        Column { ReaderPage(book, prefs, "book", time.longValue, true, {}, {}) }
+      }
+    }
+    val _ = compose.onNodeWithText("First line.", substring = true).assertExists()
+    compose.runOnIdle { time.longValue = 600_000 }
+    val _ = compose.onNodeWithText("Last.").assertExists()
+  }
+
+  @Test
   fun aMarkOfTheListenerReachesTheSearchAndIsKept() {
     prefs.edit().clear().commit()
     val marks = prefs.marks("book")

@@ -157,7 +157,8 @@ internal fun SelectionActions(
         }
       } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          FilledTonalButton(
+          // ux: in the quiet tonal color this button looked switched off.
+          OutlinedButton(
             onClick = { act(passage.before + passage.selected + passage.after, "copy") },
           ) {
             Text(stringResource(R.string.reader_context))

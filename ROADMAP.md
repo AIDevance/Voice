@@ -50,7 +50,7 @@ Each stage gives something that a person can check. The state is in [PROGRESS.md
 
 | Task | Depends on | Done when |
 | --- | --- | --- |
-| 5.1 Full screen, scroll, font size, themes | 2.4 | T3 and T4 pass |
+| 5.1 Full screen, scroll, font size, theme of the app | 2.4 | T3 and T4 pass |
 | 5.2 Selection that survives playback | 5.1 | T5 passes in a UI test |
 | 5.3 Copy, translate, share, ask an AI, listen | 5.2 | The request tests pass, also at the start and end of a book |
 | 5.4 Show section titles in the reader menu | 5.1 | Listeners can find a chapter by title. An EPUB without headings takes the titles from its table of contents. Sections without titles keep their numbers. |

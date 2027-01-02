@@ -19,13 +19,12 @@ class ReaderTexts(private val context: Context) {
   private val mutex = Mutex()
   private var last: Pair<String, EbookText>? = null
 
-  suspend fun read(uri: String, again: Boolean = false): EbookText =
-    mutex.withLock {
-      last?.takeIf { it.first == uri && !again }?.second
-        ?: withContext(Dispatchers.IO) {
-            val stream = context.contentResolver.openInputStream(uri.toUri()) ?: error("No stream")
-            stream.use { DefaultEbookReader().read(it) }
-          }
-          .also { last = uri to it }
-    }
+  suspend fun read(uri: String, again: Boolean = false): EbookText = mutex.withLock {
+    last?.takeIf { it.first == uri && !again }?.second
+      ?: withContext(Dispatchers.IO) {
+          val stream = context.contentResolver.openInputStream(uri.toUri()) ?: error("No stream")
+          stream.use { DefaultEbookReader().read(it) }
+        }
+        .also { last = uri to it }
+  }
 }

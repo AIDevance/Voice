@@ -23,8 +23,6 @@ import kotlinx.coroutines.CancellationException
 import voice.core.common.rootGraphAs
 import voice.core.speech.speechEngineWorks
 import voice.core.ui.R as Ui
-import voice.core.ui.ThemeMode
-import voice.core.ui.VoiceTheme
 import voice.ebook.EbookText
 
 @Composable
@@ -44,9 +42,6 @@ fun ReaderDialog(
   var book by remember { mutableStateOf<EbookText?>(null) }
   var failed by remember { mutableStateOf(false) }
   var generation by remember { mutableIntStateOf(0) }
-  var mode by remember {
-    mutableStateOf(ThemeMode.entries[prefs.getInt("mode", ThemeMode.FollowSystem.ordinal)])
-  }
   val picker =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked: Uri? ->
       if (picked != null) {
@@ -79,80 +74,69 @@ fun ReaderDialog(
     onDismissRequest = close,
     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
   ) {
-    VoiceTheme(themeMode = mode) {
-      val view = androidx.compose.ui.platform.LocalView.current
-      val light = MaterialTheme.colorScheme.surface.red > .5f
-      SideEffect {
-        val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-        if (window != null) {
-          val bars = androidx.core.view.WindowCompat.getInsetsController(window, view)
-          bars.isAppearanceLightStatusBars = light
-          bars.isAppearanceLightNavigationBars = light
-        }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val light = MaterialTheme.colorScheme.surface.red > .5f
+    SideEffect {
+      val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+      if (window != null) {
+        val bars = androidx.core.view.WindowCompat.getInsetsController(window, view)
+        bars.isAppearanceLightStatusBars = light
+        bars.isAppearanceLightNavigationBars = light
       }
-      Surface(modifier.fillMaxSize()) {
-        Column(
-          Modifier.safeDrawingPadding()
-            .widthIn(max = 720.dp)
-            .fillMaxHeight()
-            .padding(horizontal = 16.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          val loaded = book
-          Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            ReaderIcon(Ui.drawable.ic_close, R.string.reader_close, close)
-            TextButton(onClick = { picker.launch(arrayOf("*/*")) }) {
+    }
+    Surface(modifier.fillMaxSize()) {
+      Column(
+        Modifier.safeDrawingPadding()
+          .widthIn(max = 720.dp)
+          .fillMaxHeight()
+          .padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        val loaded = book
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+          ReaderIcon(Ui.drawable.ic_close, R.string.reader_close, close)
+          TextButton(onClick = { picker.launch(arrayOf("*/*")) }) {
+            Text(stringResource(R.string.reader_choose))
+          }
+        }
+        if (loaded == null) {
+          Spacer(Modifier.weight(1f))
+          if (uri != null && !failed) CircularProgressIndicator()
+          else {
+            Text(
+              stringResource(R.string.reader_title),
+              style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+              stringResource(if (failed) R.string.reader_failed else R.string.reader_intro),
+              Modifier.padding(24.dp),
+            )
+            Button(onClick = { picker.launch(arrayOf("*/*")) }) {
               Text(stringResource(R.string.reader_choose))
             }
-            Spacer(Modifier.weight(1f))
-            val dark = MaterialTheme.colorScheme.surface.let { it.red < .5f }
-            ReaderIcon(
-              Ui.drawable.ic_light_mode,
-              R.string.reader_theme,
-              {
-                mode = if (dark) ThemeMode.Light else ThemeMode.Dark
-                prefs.edit { putInt("mode", mode.ordinal) }
-              },
+          }
+          Spacer(Modifier.weight(1f))
+        } else
+          key(uri, generation) {
+            val download =
+              if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
+            val marks = remember { prefs.marks("$id|$uri") }
+            val heard by graph.rememberSentences(id, loaded, time, download?.ready == true, marks)
+            ReaderPage(
+              loaded,
+              prefs,
+              "$id|$uri",
+              time,
+              playing,
+              toggle,
+              listen,
+              heard,
+              download,
+              marks,
+              if (speechEngineWorks) graph.rememberPreparation(id, prefs) else null,
+              graph.rememberChapterStarts(id).value,
             )
           }
-          if (loaded == null) {
-            Spacer(Modifier.weight(1f))
-            if (uri != null && !failed) CircularProgressIndicator()
-            else {
-              Text(
-                stringResource(R.string.reader_title),
-                style = MaterialTheme.typography.headlineMedium,
-              )
-              Text(
-                stringResource(if (failed) R.string.reader_failed else R.string.reader_intro),
-                Modifier.padding(24.dp),
-              )
-              Button(onClick = { picker.launch(arrayOf("*/*")) }) {
-                Text(stringResource(R.string.reader_choose))
-              }
-            }
-            Spacer(Modifier.weight(1f))
-          } else
-            key(uri, generation) {
-              val download =
-                if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
-              val marks = remember { prefs.marks("$id|$uri") }
-              val heard by graph.rememberSentences(id, loaded, time, download?.ready == true, marks)
-              ReaderPage(
-                loaded,
-                prefs,
-                "$id|$uri",
-                time,
-                playing,
-                toggle,
-                listen,
-                heard,
-                download,
-                marks,
-                if (speechEngineWorks) graph.rememberPreparation(id, prefs) else null,
-              )
-            }
-        }
       }
     }
   }
