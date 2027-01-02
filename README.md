@@ -1,9 +1,10 @@
 # Voice Reader
 
-**An audiobook player that shows you the text of the book**
+**An English audiobook, its text and the translation of a phrase you missed**
 
 Voice Reader is for people who learn English with audiobooks.
-You did not understand a phrase? Open the text, read the sentence, translate it, or hear it again.
+You did not understand a phrase? The app shows the text of the book and marks the sentence that you hear.
+Select the phrase and tap Translate: the translation opens over the book. You can read it, hear it, and go on with the book.
 
 > **This is a modified version of [Voice](https://github.com/PaulWoitaschek/Voice) by Paul Woitaschek.**
 > We change it since 31 December 2026. Paul Woitaschek did not make this version and gives no support for it.
@@ -17,7 +18,8 @@ The search for the place needs a phone with a 64-bit ARM processor, which most p
 
 - **The text next to the sound.** Open your own EPUB, FB2 or FB2.ZIP file in the player.
 - **The text follows the voice.** The app listens to the audiobook and marks the sentence that the voice reads. For now only in English books.
-- **Help with a phrase.** Select text to copy, translate or share it, to hear it again, or to ask an AI app. You see the request before you send it.
+- **Translate a phrase.** Select a word, a sentence or a paragraph and tap Translate. The translator of your phone opens, for example Google Translate. It shows the translation and can read it aloud. It gets only the text that you selected.
+- **More help with a phrase.** Hear it again in the voice of the narrator, copy it, share it, or ask an AI app to explain it. You see the request before you send it.
 - **Private.** All processing is on the phone. The app downloads one speech model of 29 MB when you ask for it. After that it needs no internet.
 
 Everything that Voice can do stays: the library, bookmarks, the sleep timer, chapters, speed and Audiobookshelf.
