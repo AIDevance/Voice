@@ -118,8 +118,7 @@ fun ReaderDialog(
           Spacer(Modifier.weight(1f))
         } else
           key(uri, generation) {
-            val download =
-              if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
+            val download = if (speechEngineWorks) rememberModelDownload(graph.speechModel) else null
             val marks = remember { prefs.marks("$id|$uri") }
             val heard by graph.rememberSentences(id, loaded, time, download?.ready == true, marks)
             ReaderPage(
