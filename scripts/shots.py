@@ -56,6 +56,8 @@ for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false"
 sh(EMU, "open", "BookOverview"); time.sleep(15); shot("1-library")
 books = sh(EMU, "books", "--all").decode(); log(books)
 book = [l.rsplit(" | ", 1)[1] for l in books.splitlines() if "Oz" in l][0]
+log(sh(EMU, "open", "Settings").decode()[-300:]); time.sleep(5); log(texts()[:30])
+tap("^Theme$"); tap("^Dark$"); tap("^Color scheme$"); tap("^Forest$"); time.sleep(2); shot("1-settings"); log(texts()[:30])
 adb("shell", "am", "force-stop", PKG)
 prefs = f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name={quoteattr("file:" + book)}>file:///data/user/0/{PKG}/files/oz.epub</string></map>'
 adb("shell", f"run-as {PKG} sh -c 'cat > shared_prefs/reader.xml'", data=prefs.encode())
@@ -83,11 +85,12 @@ def opening(name):
     for i in range(6):
         open(f"shots/{name}-{i}-{time.time() - start:.1f}s.png", "wb").write(adb("exec-out", "screencap", "-p"))
     log(name, [x[:200] for x in texts() if len(x) > 30][:3])
-tap("^Play$"); grow("PAGE OPEN", 50); shot("4-follow"); tap("^Close reader$"); log(texts())
-tap("^Next track$"); tap("^Next track$"); log(texts()); grow("PAGE CLOSED", 50)
-opening("5-warm"); time.sleep(8); shot("5-warm-later"); tap("^Pause$"); tap("^Close reader$")
-tap("^Next track$"); grow("PAUSED", 16)
-opening("6-new-place"); time.sleep(25); shot("6-new-place-later"); log([x[:200] for x in texts() if len(x) > 30][:3])
-tap("^Play$"); time.sleep(20); tap("^Pause$"); shot("7-before-stop")
-openbook(); time.sleep(3); opening("7-cold"); time.sleep(5); shot("7-cold-later")
+tap("^Play$"); grow("PAGE OPEN", 60); tap("^Pause$"); shot("4-follow"); tap("^Close reader$")
+log(adb("shell", f"run-as {PKG} cat shared_prefs/reader.xml || cat /data/data/{PKG}/shared_prefs/reader.xml").decode(errors="replace")[-700:])
+def section(): return [x for x in texts() if re.search(r"^\d+ / \d+$", x)]
+for n in ("5-next-chapter", "6-next-chapter-again"):
+    tap("^Next track$"); opening(n); log(n, "at once", section()); time.sleep(25); shot(n + "-exact"); log(n, "later", section()); tap("^Close reader$")
+tap("^Read along$"); time.sleep(4)
+adb("shell", "input", "swipe", "500", "1100", "500", "1100", "1200"); time.sleep(2); shot("7-selected"); log(texts()[-12:])
+tap("^Actions$"); time.sleep(2); shot("7-actions")
 log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:6000])
