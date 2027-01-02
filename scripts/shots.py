@@ -77,14 +77,26 @@ if t:
     tap("^Actions$"); shot("7-actions"); tap("^Ask an AI$"); shot("8-ask")
 openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5)
 tap("^Only while charging$"); tap("^Prepare the whole book$"); time.sleep(2); tap("^Allow$", 6); time.sleep(8); shot("9-prepare"); log(texts()[-12:])
-before = heard(); start = time.time()
-adb("shell", "input", "keyevent", "HOME"); time.sleep(60); after = heard()
-log("BACKGROUND", before, "->", after, "s of sound in", round(time.time() - start), "s")
-log(adb("shell", "dumpsys activity services SystemForegroundService").decode()[:1200])
-adb("shell", "cmd statusbar expand-notifications"); time.sleep(3); shot("10-notification"); log(texts())
-adb("shell", "am", "kill", PKG); time.sleep(3)
-tap("^Pause$", 8); time.sleep(4); a = heard(); time.sleep(15); log("AFTER PAUSE", a, "->", heard())
-adb("shell", "cmd statusbar collapse")
-openbook(); time.sleep(4); tap("^Read along$"); time.sleep(5); tap("^Prepare the whole book$"); time.sleep(20)
-a = heard(); adb("shell", "am", "crash", PKG); time.sleep(40); log("AFTER CRASH", a, "->", heard()); shot("11-after-crash")
-log("CRASHES", adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:6000])
+def prepare():
+    adb("shell", "am", "force-stop", PKG); adb("shell", f"rm -f /data/data/{PKG}/no_backup/heard/*")
+    openbook(); time.sleep(2); tap("^Read along$"); time.sleep(3); tap("^Prepare the whole book$"); time.sleep(8)
+def press(pattern, ms):
+    f = find(pattern)
+    if not f: log("NO BUTTON", texts()[:12]); return
+    (a, b, c, d), name = f; x, y = str((a + c) // 2), str((b + d) // 2)
+    adb("shell", "input", "tap", x, y) if ms == 0 else adb("shell", "input", "swipe", x, y, x, y, str(ms))
+    log("press", name, x, y, ms)
+def result(name):
+    time.sleep(4); a = heard(); time.sleep(8); b = heard()
+    log("PAUSE", name, "stopped" if a == b else "STILL RUNS", a, b)
+    if a != b:
+        shot("fail-" + name)
+        for l in adb("logcat", "-d", "-t", "1500").decode(errors="replace").splitlines():
+            if re.search(r"WM-|" + PKG + r"|NotificationService|StatusBar|RemoteViews|BackgroundActivity|PendingIntent", l): log(l[:220])
+for i in range(10):
+    ms = (0, 80, 150)[i % 3]
+    prepare(); adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
+    adb("shell", "cmd statusbar expand-notifications"); time.sleep(3)
+    press("^Pause$", ms); result(f"notification-{i}-{ms}"); adb("shell", "cmd statusbar collapse"); time.sleep(1)
+for i in range(4):
+    prepare(); press("^Pause$", (0, 80)[i % 2]); result(f"page-{i}")
