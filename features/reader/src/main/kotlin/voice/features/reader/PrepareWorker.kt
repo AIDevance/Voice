@@ -3,6 +3,7 @@ package voice.features.reader
 import android.content.Context
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 import android.os.Build
+import android.os.SystemClock
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -35,7 +36,15 @@ class PrepareWorker(private val context: Context, parameters: WorkerParameters) 
     val player = launch {
       graph.books.flow(id).collect { if (it != null) time.value = it.position }
     }
-    graph.readAlong.prepare(book.chapters, time).collect { show(book.name, it) }
+    var shownAt = -SHOW_EVERY_MS
+    graph.readAlong.prepare(book.chapters, time).collect { progress ->
+      // platform: Android loses a press on a button while the notification changes.
+      val now = SystemClock.elapsedRealtime()
+      if (now - shownAt >= SHOW_EVERY_MS) {
+        shownAt = now
+        show(book.name, progress)
+      }
+    }
     player.cancel()
     Result.success()
   }
@@ -113,3 +122,4 @@ private const val WORK = "prepare"
 private const val BOOK = "book"
 private const val CHANNEL = "prepare"
 private const val NOTIFICATION = 4250
+private const val SHOW_EVERY_MS = 15_000L

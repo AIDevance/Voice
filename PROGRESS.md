@@ -228,11 +228,17 @@ The candidate is b9f78f9. The tester installed the signed APK. Remarks, all on `
   the speed of this narrator gives the distance, and a near start of a section gives the exact line. The search then corrects it.
 - The reader had its own theme. It now has the theme and the colors of the app, and the theme button is gone.
 
+The next signed APK is build 5482194 from 383acf7. Two phones have it. On both, the text followed the voice and went to another
+chapter at once. On one of them it went over the earlier signed APK and kept the books.
+
+On an emulator, the pause button in the notification of the preparation worked 11 of 13 times. The button on the page worked 4 of
+4 times. A press is lost when the notification changes at the same moment. With a book of 56 minutes it changed every 2.5 seconds.
+It now changes every 15 seconds at most. This correction is not in build 5482194.
+
 ## Not verified
 
 - Sustained speed, memory, heat and battery use on a phone.
 - Whether the speech engine can open a model in the shared folder without a copy.
-- Speech recognition in the release APK on a phone. We tested the debug APK.
 - A start in the middle of an MP3 file with a variable bit rate. Android can guess the time there, and the player can guess another one.
 
 ## Needed from the repository owner
