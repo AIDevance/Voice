@@ -1,6 +1,6 @@
 # Voice Reader: state
 
-Updated 1 January 2027. Stage S2 of [ROADMAP.md](ROADMAP.md).
+Updated 2 January 2027. Stage S2 of [ROADMAP.md](ROADMAP.md).
 
 ## The repository moved
 
@@ -218,6 +218,15 @@ Read on 1 January 2027 at `task/reader-actions` 159c4f2. The reviewer had no pho
 
 Five tests for the first two findings fail on `task/ebook-fb2` and confirm both: [run 53131406088](https://github.com/shafed/Voice/actions/runs/53131406088).
 They also show that “Is it safe?” and its "asked Lucy." become two sentences. This is fixed too.
+
+## Phone check of the release candidate on 2 January 2027
+
+The candidate is b9f78f9. The tester installed the signed APK. Remarks, all on `task/phone-remarks`:
+
+- "Copy with context" looked switched off. It now has a clear border and color.
+- After a jump to another chapter, the text stayed at the old place until the search ended. Now it goes at once to the probable place:
+  the speed of this narrator gives the distance, and a near start of a section gives the exact line. The search then corrects it.
+- The reader had its own theme. It now has the theme and the colors of the app, and the theme button is gone.
 
 ## Not verified
 

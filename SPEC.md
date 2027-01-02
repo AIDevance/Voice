@@ -60,10 +60,11 @@ Android limits long background work to 6 hours in 24 hours for each type of serv
 | --- | --- |
 | T1 | Listening without text stays the main mode. The player gets one quiet button for the text. |
 | T2 | The text opens at the current place, with the sentences around it and the current sentence or word marked. |
-| T3 | A small panel and a full screen. Font size, light and dark theme. |
+| T3 | A small panel and a full screen. Font size. The theme and the colors are those of the app. |
 | T4 | Automatic scroll is optional. A scroll by hand or a selection stops it. A button returns to the current place. |
 | T5 | A new position never clears a selection. |
 | T6 | Hear the current sentence again. Go to the sound of a chosen place. |
+| T7 | After a jump in the sound, the text goes at once to the probable place. The search then makes it exact. |
 
 ## Selected text
 
