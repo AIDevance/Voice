@@ -157,9 +157,13 @@ internal fun SelectionActions(
         }
       } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          // ux: in the quiet tonal color this button looked switched off.
           OutlinedButton(
             onClick = { act(passage.before + passage.selected + passage.after, "copy") },
+            // ux: in the quiet colors this button looked switched off.
+            colors =
+              ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary,
+              ),
           ) {
             Text(stringResource(R.string.reader_context))
           }
